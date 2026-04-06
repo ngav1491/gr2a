@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <title>Grok2API - Quản lý Token</title>
+  <link rel="icon" href="/static/common/img/favicon/favicon.ico">
+  <script src="/static/vendor/tailwind/tailwindcss-cdn.js"></script>
+  <link href="/static/vendor/geist/geist-sans.css" rel="stylesheet">
+  <link href="/static/vendor/geist/geist-mono.css" rel="stylesheet">
+  <script src="/static/common/js/theme.js?v=0.1.0"></script>
+  <link href="/static/common/css/common.css?v=0.3.7" rel="stylesheet">
+  <link href="/static/admin/css/token.css?v=0.3.0" rel="stylesheet">
+  <link href="/static/common/css/toast.css" rel="stylesheet">
+</head>
+
+<body class="min-h-screen flex flex-col" style="background-color: var(--bg);">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+  <div id="app-header"></div>
+
+  <!-- Main Content -->
+  <main class="space-y-6 flex-1 container mx-auto max-w-5xl px-4 sm:px-6 py-6 sm:py-8 fade-in">
+
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight">Danh sách Token</h2>
+          <p class="text-[var(--accents-4)] mt-1 text-sm">Quản lý bộ Token dịch vụ của Grok2API.</p>
+        </div>
+        <div class="flex w-full flex-wrap items-center gap-2 md:w-auto md:gap-3">
+          <button onclick="openImportModal()" class="geist-button-outline gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Nhập
+          </button>
+          <button onclick="addToken()" class="geist-button gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Thêm
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-[var(--border)] my-6"></div>
+
+      <!-- Statistics -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6" id="stats-container">
+        <!-- Row 1 -->
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">-</div>
+          <div class="stat-label">Tổng số Token</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-green-600" id="stat-active">-</div>
+          <div class="stat-label">Token hoạt động</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-orange-500" id="stat-cooling">-</div>
+          <div class="stat-label">Token bị giới hạn</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-red-600" id="stat-invalid">-</div>
+          <div class="stat-label">Token hết hiệu lực</div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="stat-card">
+          <div class="stat-value" id="stat-chat-quota">-</div>
+          <div class="stat-label">Chat còn lại</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-blue-600" id="stat-image-quota">-</div>
+          <div class="stat-label">Image còn lại</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value text-gray-400" id="stat-video-quota">-</div>
+          <div class="stat-label">Video còn lại</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-calls">-</div>
+          <div class="stat-label">Tổng số lần gọi</div>
+        </div>
+      </div>
+
+      <!-- Tab Filter (with ARIA) -->
+      <div class="flex items-center gap-4 mb-4 border-b border-[var(--border)] overflow-x-auto hide-scrollbar"
+           role="tablist" aria-label="Lọc trạng thái Token" id="status-tabs">
+        <button class="tab-item active" role="tab" aria-selected="true"
+                data-filter="all" onclick="filterByStatus('all')">
+          Tất cả <span class="badge" id="tab-count-all">0</span>
+        </button>
+        <button class="tab-item" role="tab" aria-selected="false"
+                data-filter="active" onclick="filterByStatus('active')">
+          Hoạt động <span class="badge badge-green" id="tab-count-active">0</span>
+        </button>
+        <button class="tab-item" role="tab" aria-selected="false"
+                data-filter="cooling" onclick="filterByStatus('cooling')">
+          Giới hạn <span class="badge badge-orange" id="tab-count-cooling">0</span>
+        </button>
+        <button class="tab-item" role="tab" aria-selected="false"
+                data-filter="expired" onclick="filterByStatus('expired')">
+          Hết hiệu lực <span class="badge badge-red" id="tab-count-expired">0</span>
+        </button>
+        <span class="tab-sep"></span>
+        <button class="tab-item" role="tab" aria-selected="false"
+                data-filter="nsfw" onclick="filterByStatus('nsfw')">
+          Đã bật NSFW <span class="badge badge-purple" id="tab-count-nsfw">0</span>
+        </button>
+        <button class="tab-item" role="tab" aria-selected="false"
+                data-filter="no-nsfw" onclick="filterByStatus('no-nsfw')">
+          Chưa bật NSFW <span class="badge badge-gray" id="tab-count-no-nsfw">0</span>
+        </button>
+      </div>
+
+      <!-- Pagination (Top) -->
+      <div class="pagination-bar">
+        <div id="pagination-info" class="text-xs text-[var(--accents-5)]">Trang 0 / 0 · Tổng 0 mục</div>
+        <div class="flex items-center gap-2">
+          <button class="geist-button-outline text-xs px-3" onclick="selectVisibleAll()">Chọn tất cả trang này</button>
+          <button class="geist-button-outline text-xs px-3" onclick="selectAllFiltered()">Chọn tất cả</button>
+          <button class="geist-button-outline text-xs px-3" onclick="clearAllSelection()">Bỏ chọn tất cả</button>
+          <button id="page-prev" class="geist-button-outline text-xs px-3" onclick="goPrevPage()">Trang trước</button>
+          <button id="page-next" class="geist-button-outline text-xs px-3" onclick="goNextPage()">Trang sau</button>
+          <select id="page-size" class="geist-input h-[30px]" onchange="changePageSize()">
+            <option value="20">20 / trang</option>
+            <option value="50" selected>50 / trang</option>
+            <option value="100">100 / trang</option>
+            <option value="200">200 / trang</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Token Table -->
+      <div class="rounded-lg overflow-hidden bg-white mb-4 overflow-x-auto shadow-sm border border-[var(--border)]">
+        <table class="geist-table min-w-[800px]">
+          <thead>
+            <tr>
+              <th class="w-10"><input type="checkbox" id="select-all" class="checkbox" onclick="toggleSelectAll()"></th>
+              <th class="w-48 text-left">Token</th>
+              <th class="w-24">Loại</th>
+              <th class="w-24">Trạng thái</th>
+              <th class="w-20">Hạn mức</th>
+              <th class="text-left">Ghi chú</th>
+              <th class="w-32 text-center">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="token-table-body">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+        <div id="loading" class="text-center py-12 text-[var(--accents-4)]">Đang tải...</div>
+        <div id="empty-state" class="hidden table-empty">
+          Chưa có Token, vui lòng bấm Nhập hoặc Thêm ở góc trên bên phải.
+        </div>
+      </div>
+
+      <!-- Batch Actions Bar (Floating Bottom) -->
+
+    </div>
+  </main>
+  <div id="app-footer"></div>
+
+  <!-- Batch Actions Bar (Floating Bottom) -->
+  <div id="batch-actions"
+    class="fixed bottom-8 left-1/2 -translate-x-1/2 z-20 bg-white border border-[var(--border)] rounded-full px-3 py-2 flex items-center shadow-lg gap-3 cursor-move select-none active:cursor-grabbing whitespace-nowrap">
+    <div class="text-sm font-medium flex items-center gap-2">
+      <span class="text-[var(--accents-5)] text-xs">Đã chọn</span>
+      <span class="bg-black text-white text-xs px-1.5 py-0.5 rounded-full" id="selected-count">0</span>
+      <span class="text-[var(--accents-5)] text-xs">mục</span>
+    </div>
+    <span class="toolbar-sep"></span>
+    <div class="batch-action-buttons flex items-center gap-1">
+      <button id="btn-batch-export" onclick="batchExport()"
+        class="geist-button-outline text-xs px-3 gap-1 border-0 hover:bg-gray-100">
+        Xuất
+      </button>
+      <button id="btn-batch-update" onclick="batchUpdate()"
+        class="geist-button-outline text-xs px-3 gap-1 border-0 hover:bg-gray-100 justify-center">
+        Làm mới
+      </button>
+      <button id="btn-batch-nsfw" onclick="batchEnableNSFW()"
+        class="geist-button-outline text-xs px-3 gap-1 border-0 hover:bg-gray-100 justify-center" disabled>
+        NSFW
+      </button>
+      <button id="btn-batch-disable" onclick="batchDisableSelected()"
+        class="geist-button-outline text-xs px-3 gap-1 border-0 hover:bg-gray-100 justify-center" disabled>
+        Vô hiệu hóa
+      </button>
+      <button id="btn-batch-enable" onclick="batchEnableSelected()"
+        class="geist-button-outline text-xs px-3 gap-1 border-0 hover:bg-gray-100 justify-center" disabled>
+        Kích hoạt
+      </button>
+      <button id="btn-batch-delete" onclick="batchDelete()" class="geist-button-danger text-xs px-3">
+        Xóa
+      </button>
+    </div>
+    <div id="batch-progress" class="hidden text-xs text-[var(--accents-5)] flex items-center gap-2">
+      <span class="toolbar-sep"></span>
+      <span id="batch-progress-text"></span>
+      <button id="btn-pause-action" type="button" class="batch-link hidden" onclick="toggleBatchPause()">Tạm dừng</button>
+      <button id="btn-stop-action" type="button" class="batch-link hidden" onclick="stopBatchRefresh()">Dừng hẳn</button>
+    </div>
+  </div>
+
+
+  <!-- Import Modal -->
+  <div id="import-modal" class="modal-overlay hidden">
+    <div class="modal-content modal-lg" id="import-modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Nhập Token hàng loạt</h3>
+        <button onclick="closeImportModal()" class="modal-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="modal-label mb-1 block">Pool đích</label>
+          <select id="import-pool" class="geist-input">
+            <option value="ssoBasic">ssoBasic</option>
+            <option value="ssoSuper">ssoSuper</option>
+          </select>
+        </div>
+        <div>
+          <label class="modal-label mb-1 block">Danh sách Token (mỗi dòng một Token)</label>
+          <textarea id="import-text" class="geist-input font-mono h-48"
+            placeholder="Dán Token, mỗi dòng một Token..."></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeImportModal()" class="geist-button-outline text-xs px-3">Hủy</button>
+          <button onclick="submitImport()" class="geist-button text-xs px-3">Bắt đầu nhập</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-modal" class="modal-overlay hidden">
+    <div class="modal-content modal-md" id="edit-modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Chỉnh sửa Token</h3>
+        <button onclick="closeEditModal()" class="modal-close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <input type="hidden" id="edit-original-token">
+        <input type="hidden" id="edit-original-pool">
+        <div>
+          <label class="modal-label mb-1 block">Token</label>
+          <input type="text" id="edit-token-display" class="geist-input font-mono bg-gray-50 text-gray-500"
+            disabled>
+        </div>
+        <div>
+          <label class="modal-label mb-1 block">Loại</label>
+          <select id="edit-pool" class="geist-input">
+            <option value="ssoBasic">ssoBasic</option>
+            <option value="ssoSuper">ssoSuper</option>
+          </select>
+        </div>
+        <div>
+          <label class="modal-label mb-1 block">Hạn mức</label>
+          <input type="number" id="edit-quota" class="geist-input" min="0">
+        </div>
+        <div>
+          <label class="modal-label mb-1 block">Ghi chú</label>
+          <input type="text" id="edit-note" class="geist-input" placeholder="Ghi chú tùy chọn" maxlength="50">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeEditModal()" class="geist-button-outline text-xs px-3">Hủy</button>
+          <button onclick="saveEdit()" class="geist-button text-xs px-3">Lưu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-dialog" class="modal-overlay confirm-dialog hidden">
+    <div class="modal-content modal-md">
+      <div class="confirm-dialog-body">
+        <div class="confirm-dialog-title">Vui lòng xác nhận</div>
+        <div id="confirm-message" class="confirm-dialog-message"></div>
+        <div class="confirm-dialog-actions">
+          <button id="confirm-cancel" type="button" class="geist-button-outline text-xs px-3">Hủy</button>
+          <button id="confirm-ok" type="button" class="geist-button-danger text-xs px-3">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/common/js/draggable.js"></script>
+  <script src="/static/common/js/admin-auth.js?v=0.3.0"></script>
+  <script src="/static/common/js/batch-sse.js?v=0.3.0"></script>
+  <script src="/static/common/js/header.js?v=0.3.1"></script>
+  <script src="/static/common/js/footer.js?v=0.3.0"></script>
+  <script src="/static/common/js/toast.js"></script>
+  <script src="/static/admin/js/token.js?v=0.3.0"></script>
+</body>
+
+</html>

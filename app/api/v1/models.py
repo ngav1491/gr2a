@@ -1,0 +1,28 @@
+"""
+Router API Models
+"""
+
+from fastapi import APIRouter
+
+from app.services.grok.services.model import ModelService
+
+
+router = APIRouter(tags=["Models"])
+
+
+@router.get("/models")
+async def list_models():
+    """Giao dien danh sach models tuong thich OpenAI"""
+    data = [
+        {
+            "id": m.model_id,
+            "object": "model",
+            "created": 0,
+            "owned_by": "grok2api@chenyme",
+        }
+        for m in ModelService.list()
+    ]
+    return {"object": "list", "data": data}
+
+
+__all__ = ["router"]

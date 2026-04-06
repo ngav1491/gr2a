@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <title>Grok2API - LiveKit trò chuyện</title>
+  <link rel="icon" href="/static/common/img/favicon/favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Grok2API">
+  <link rel="apple-touch-icon" href="/static/public/pwa/apple-touch-icon.png">
+  <script src="/static/vendor/tailwind/tailwindcss-cdn.js"></script>
+  <link href="/static/vendor/geist/geist-sans.css" rel="stylesheet">
+  <link href="/static/vendor/geist/geist-mono.css" rel="stylesheet">
+  <script src="/static/common/js/theme.js?v=0.1.0"></script>
+  <link href="/static/common/css/common.css?v=0.3.7" rel="stylesheet">
+  <link href="/static/public/css/voice.css?v=0.3.1" rel="stylesheet">
+  <link href="/static/common/css/toast.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.11.4/dist/livekit-client.umd.min.js"></script>
+</head>
+
+<body class="public-page min-h-screen flex flex-col" style="background-color: var(--bg);">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="app-header"></div>
+
+  <main class="space-y-4 sm:space-y-6 flex-1 container mx-auto max-w-5xl px-4 sm:px-6 py-5 sm:py-8 fade-in">
+    <div class="space-y-4 sm:space-y-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight">LiveKit trò chuyện</h2>
+          <p class="text-[var(--accents-4)] mt-1 text-sm">Phiên trò chuyện giọng nói LiveKit, kết nối với Grok Voice.</p>
+        </div>
+        <div class="voice-actions">
+          <button id="startBtn" class="geist-button gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            Bắt đầu phiên
+          </button>
+          <button id="stopBtn" class="geist-button-outline gap-2 hidden">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="14" height="14" />
+            </svg>
+            Dừng phiên
+          </button>
+        </div>
+      </div>
+
+      <div class="h-px bg-[var(--border)] my-6"></div>
+
+      <div class="voice-grid">
+        <section class="voice-primary">
+          <div class="voice-card">
+            <div class="card-title">Cài đặt kết nối</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="field-label" for="voiceSelect">Giọng nói</label>
+                <select id="voiceSelect" class="geist-input">
+                  <option value="ara" selected>Ara (Upbeat Female)</option>
+                  <option value="eve">Eve (Soothing Female)</option>
+                  <option value="leo">Leo (British Male)</option>
+                  <option value="rex">Rex (Calm Male)</option>
+                  <option value="sal">Sal (Smooth Male)</option>
+                  <option value="gork">Gork (Lazy Male)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="field-label" for="personalitySelect">Tính cách</label>
+                <select id="personalitySelect" class="geist-input">
+                  <option value="assistant" selected>Trợ lý (mặc định)</option>
+                  <option value="custom">Tùy chỉnh</option>
+                  <option value="therapist">Chuyên gia trị liệu</option>
+                  <option value="storyteller">Người kể chuyện</option>
+                  <option value="kids_story_time">Giờ kể chuyện cho trẻ em</option>
+                  <option value="kids_trivia_game">Trò chơi đố vui cho trẻ em</option>
+                  <option value="meditation">Thiền</option>
+                  <option value="doc">Grok "Doc"</option>
+                  <option value="unhinged">Unhinged 18+</option>
+                  <option value="sexy">Sexy 18+</option>
+                  <option value="motivation">Tạo động lực 18+</option>
+                  <option value="conspiracy">Thuyết âm mưu</option>
+                  <option value="romantic">Lãng mạn 18+</option>
+                  <option value="argumentative">Tranh luận 18+</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <div class="flex items-center justify-between">
+                  <label class="field-label" for="speedRange">Tốc độ nói</label>
+                  <span class="range-value"><span id="speedValue">1.0</span>x</span>
+                </div>
+                <input type="range" id="speedRange" class="range-input" min="0.5" max="2.0" step="0.1" value="1.0">
+              </div>
+            </div>
+            <div class="voice-hint mt-3">Lưu ý: giọng nói và tính cách sẽ được gửi đến máy chủ trước khi thiết lập kết nối.</div>
+          </div>
+
+          <div class="voice-card">
+            <div class="voice-log-header">
+              <div class="card-title">Nhật ký phiên</div>
+              <div class="flex items-center gap-2">
+                <button id="clearLogBtn" class="geist-button-outline text-xs px-3">Xóa</button>
+                <button id="copyLogBtn" class="geist-button-outline text-xs px-3">Sao chép</button>
+              </div>
+            </div>
+            <div id="log" class="voice-log"></div>
+          </div>
+        </section>
+
+        <aside class="voice-side">
+          <div class="voice-card">
+            <div class="voice-log-header voice-status-header">
+              <div class="card-title">Trạng thái phiên</div>
+              <span id="statusText" class="status-text">Chưa kết nối</span>
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-item">
+                <div class="meta-label">Giọng nói</div>
+                <div id="statusVoice" class="meta-value">-</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Tính cách</div>
+                <div id="statusPersonality" class="meta-value">-</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Tốc độ</div>
+                <div id="statusSpeed" class="meta-value">-</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">LiveKit</div>
+                <div class="meta-value">wss://livekit.grok.com</div>
+              </div>
+            </div>
+
+            <div class="visualizer" id="visualizer"></div>
+          </div>
+
+          <div class="voice-card">
+            <div class="card-title">Âm thanh đầu ra</div>
+            <div class="voice-hint">Các track âm thanh đã đăng ký sẽ được tự động chèn vào khu vực này.</div>
+            <div id="audioRoot" class="mt-3"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="mobile-fab" data-mobile-fab>
+    <div class="mobile-fab-panel">
+      <div class="mobile-fab-actions">
+        <button class="geist-button" data-proxy-click="#startBtn" type="button">Bắt đầu phiên</button>
+        <button class="geist-button-outline" data-proxy-click="#stopBtn" type="button">Dừng phiên</button>
+        <button class="geist-button-outline" data-proxy-click="#clearLogBtn" type="button">Xóa nhật ký</button>
+        <button class="geist-button-outline" data-proxy-click="#copyLogBtn" type="button">Sao chép nhật ký</button>
+      </div>
+    </div>
+    <button class="mobile-fab-toggle" data-fab-toggle type="button" aria-label="Mở menu thao tác">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="/static/common/js/admin-auth.js?v=0.3.0"></script>
+  <script src="/static/common/js/public-header.js?v=0.3.3"></script>
+  <script src="/static/common/js/footer.js?v=0.3.0"></script>
+  <script src="/static/common/js/mobile-fab.js?v=0.1.1"></script>
+  <script src="/static/common/js/toast.js"></script>
+  <script src="/static/common/js/pwa.js?v=0.1.1"></script>
+  <script src="/static/public/js/voice.js?v=0.3.3"></script>
+</body>
+
+</html>

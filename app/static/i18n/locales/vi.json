@@ -1,0 +1,814 @@
+{
+  "common": {
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "delete": "Xóa",
+    "loading": "Đang tải...",
+    "invalidKey": "Khóa không hợp lệ",
+    "connectionFailed": "Kết nối thất bại",
+    "requestFailed": "Yêu cầu thất bại",
+    "operationSuccess": "Thao tác thành công",
+    "gotIt": "Đã hiểu",
+    "notice": "Thông báo",
+    "rateLimitNotice": "Sau khi trang web chính thức của GROK được cập nhật, giao diện rate-limits vẫn chưa được công khai thực sự, nên hiện tại không thể tính chính xác lượng Token còn lại. Vui lòng chờ giao diện chính thức được phát hành; hiện giờ sau khi tự động làm mới, giá trị sẽ cập nhật thành 8 lần.",
+    "pleaseConfirm": "Vui lòng xác nhận",
+    "ok": "OK",
+    "close": "Đóng",
+    "error": "Lỗi",
+    "unknownError": "Lỗi không xác định",
+    "connectionInterrupted": "Kết nối bị gián đoạn",
+    "taskInProgress": "Đang có tác vụ đang chạy",
+    "taskNoPause": "Tác vụ hiện tại không hỗ trợ tạm dừng",
+    "batchNoPause": "Tác vụ hàng loạt hiện tại không hỗ trợ tạm dừng",
+    "waitTaskFinish": "Vui lòng đợi tác vụ hiện tại kết thúc",
+    "pause": "Tạm dừng",
+    "stop": "Dừng",
+    "selectAll": "Chọn tất cả",
+    "selected": "Đã chọn",
+    "items": "mục",
+    "export": "Xuất",
+    "refresh": "Làm mới",
+    "load": "Tải",
+    "files": "tệp",
+    "view": "Xem",
+    "retry": "Thử lại",
+    "copy": "Sao chép",
+    "edit": "Chỉnh sửa",
+    "loadFailed": "Tải thất bại",
+    "loadError": "Tải thất bại: {msg}",
+    "saveFailed": "Lưu thất bại",
+    "saveError": "Lỗi lưu: {msg}",
+    "deleteFailed": "Xóa thất bại",
+    "deleteSuccess": "Xóa thành công",
+    "notConnected": "Chưa kết nối",
+    "connecting": "Đang kết nối",
+    "connected": "Kết nối thành công",
+    "connectionError": "Lỗi kết nối",
+    "generating": "Đang tạo",
+    "done": "Hoàn tất",
+    "failed": "Thất bại",
+    "stopped": "Đã dừng",
+    "terminated": "Đã kết thúc",
+    "sending": "Đang gửi",
+    "fileReadFailed": "Đọc tệp thất bại",
+    "noFileSelected": "Chưa chọn tệp",
+    "configurePublicKey": "Vui lòng cấu hình Public Key trước",
+    "enterPrompt": "Vui lòng nhập prompt",
+    "enterContent": "Vui lòng nhập nội dung",
+    "alreadyRunning": "Đang chạy rồi",
+    "createTaskFailed": "Tạo tác vụ thất bại",
+    "copyFailed": "Sao chép thất bại",
+    "copied": "Đã sao chép",
+    "generationFailed": "Tạo thất bại",
+    "partialError": "Lỗi một phần",
+    "loadingInProgress": "Đang tải, vui lòng đợi",
+    "cleaningInProgress": "Đang dọn dẹp, vui lòng đợi",
+    "noTokenSelected": "Chưa chọn Token",
+    "clearCache": "Xóa bộ nhớ đệm",
+    "failureDetails": "Chi tiết lỗi",
+    "retryFailed": "Thử lại các mục thất bại"
+  },
+  "nav": {
+    "tokenManage": "Quản lý Token",
+    "configManage": "Quản lý cấu hình",
+    "cacheManage": "Quản lý bộ nhớ đệm",
+    "chat": "Chat trò chuyện",
+    "imagine": "Imagine thư viện ảnh",
+    "video": "Tạo video",
+    "voice": "LiveKit thoại",
+    "feedback": "Phản hồi",
+    "logout": "Đăng xuất",
+    "adminPanel": "Bảng quản trị",
+    "storageMode": "Chế độ lưu trữ"
+  },
+  "login": {
+    "adminPageTitle": "Grok2API - Đăng nhập",
+    "adminTitle": "Bảng quản trị",
+    "adminSubtitle": "Nhập mật khẩu quản trị để tiếp tục",
+    "adminPlaceholder": "Mật khẩu quản trị (app_key)",
+    "continue": "Tiếp tục",
+    "publicPageTitle": "Grok2API - Công khai",
+    "publicTitle": "Truy cập công khai",
+    "publicSubtitle": "Nhập Public Key (để trống nếu chưa cấu hình)",
+    "publicPlaceholder": "Public Key",
+    "enter": "Vào",
+    "goToAdmin": "Đến bảng quản trị"
+  },
+  "config": {
+    "pageTitle": "Grok2API - Cấu hình",
+    "title": "Quản lý cấu hình",
+    "subtitle": "Quản lý khóa API và các tham số hệ thống.",
+    "saving": "Đang lưu...",
+    "saved": "Đã lưu",
+    "configSaved": "Đã lưu cấu hình",
+    "invalidJson": "JSON không hợp lệ: {field}",
+    "appKeyRequired": "app_key không được để trống (mật khẩu quản trị)",
+    "flaresolverrRequired": "Phải nhập địa chỉ FlareSolverr khi bật tự động làm mới",
+    "generate": "Tạo",
+    "publicAccess": "Truy cập tính năng",
+    "noDesc": "Chưa có mô tả, vui lòng tham khảo tài liệu cấu hình.",
+    "sectionFallback": "Cài đặt {section}",
+    "sections": {
+      "app": "Cài đặt ứng dụng",
+      "proxy": "Cấu hình proxy",
+      "retry": "Chiến lược thử lại",
+      "chat": "Cấu hình chat",
+      "video": "Cấu hình video",
+      "image": "Cấu hình hình ảnh",
+      "imagine_fast": "Cấu hình Imagine Fast",
+      "asset": "Cấu hình tài sản",
+      "voice": "Cấu hình giọng nói",
+      "token": "Quản lý pool Token",
+      "cache": "Quản lý bộ nhớ đệm",
+      "nsfw": "Cấu hình NSFW",
+      "usage": "Cấu hình Usage"
+    },
+    "sectionDescs": {
+      "proxy": "Cấu hình sai sẽ gây lỗi 403. IP của yêu cầu đầu tiên gửi đến Grok phải trùng với IP được dùng để lấy CF Clearance. Các thay đổi IP ở những yêu cầu sau sẽ không gây ra lỗi 403."
+    },
+    "fields": {
+      "app": {
+        "api_key": {
+          "title": "Khóa API",
+          "desc": "Token dùng để gọi dịch vụ Grok2API (tùy chọn, hỗ trợ nhiều khóa, ngăn cách bởi dấu phẩy hoặc mảng)."
+        },
+        "app_key": {
+          "title": "Mật khẩu quản trị",
+          "desc": "Mật khẩu đăng nhập bảng quản trị Grok2API (bắt buộc)."
+        },
+        "function_enabled": {
+          "title": "Bật truy cập tính năng",
+          "desc": "Có bật lối vào cho khu tính năng hay không (tắt thì trang tính năng sẽ không truy cập được)."
+        },
+        "function_key": {
+          "title": "Mật khẩu Function",
+          "desc": "Mật khẩu truy cập trang tính năng (tùy chọn)."
+        },
+        "app_url": {
+          "title": "URL ứng dụng",
+          "desc": "URL truy cập bên ngoài của dịch vụ Grok2API, dùng cho các liên kết tệp."
+        },
+        "image_format": {
+          "title": "Định dạng ảnh",
+          "desc": "Định dạng ảnh mặc định được tạo ra (url hoặc base64)."
+        },
+        "video_format": {
+          "title": "Định dạng video",
+          "desc": "Định dạng video mặc định được tạo ra (html hoặc url; url là liên kết đã xử lý)."
+        },
+        "temporary": {
+          "title": "Cuộc trò chuyện tạm thời",
+          "desc": "Có bật chế độ trò chuyện tạm thời theo mặc định hay không."
+        },
+        "disable_memory": {
+          "title": "Tắt ghi nhớ",
+          "desc": "Có tắt tính năng ghi nhớ của Grok theo mặc định hay không."
+        },
+        "stream": {
+          "title": "Phản hồi dạng stream",
+          "desc": "Có bật xuất dữ liệu dạng stream theo mặc định hay không."
+        },
+        "thinking": {
+          "title": "Chuỗi suy nghĩ",
+          "desc": "Có bật xuất chuỗi suy nghĩ theo mặc định hay không."
+        },
+        "dynamic_statsig": {
+          "title": "Dấu vân tay động",
+          "desc": "Có bật tạo dấu vân tay Statsig động theo mặc định hay không."
+        },
+        "custom_instruction": {
+          "title": "Chỉ dẫn tùy chỉnh",
+          "desc": "Văn bản nhiều dòng, được truyền thẳng thành tham số customPersonality trong yêu cầu Grok."
+        },
+        "filter_tags": {
+          "title": "Lọc thẻ",
+          "desc": "Cấu hình tự động lọc các thẻ đặc biệt trong phản hồi Grok."
+        }
+      },
+      "proxy": {
+        "base_proxy_url": {
+          "title": "URL proxy cơ bản",
+          "desc": "Địa chỉ dịch vụ cơ bản để proxy các yêu cầu tới trang Grok."
+        },
+        "asset_proxy_url": {
+          "title": "URL proxy tài nguyên",
+          "desc": "Địa chỉ để proxy các yêu cầu tài nguyên tĩnh (ảnh/video) tới trang Grok."
+        },
+        "skip_proxy_ssl_verify": {
+          "title": "Bỏ qua kiểm tra SSL của proxy",
+          "desc": "Bật khi proxy dùng chứng chỉ tự ký (chỉ bỏ qua xác thực chứng chỉ của proxy)."
+        },
+        "enabled": {
+          "title": "Bật tự động làm mới CF",
+          "desc": "Sau khi bật, hệ thống sẽ tự động lấy cf_clearance thông qua FlareSolverr."
+        },
+        "flaresolverr_url": {
+          "title": "Địa chỉ FlareSolverr",
+          "desc": "Địa chỉ HTTP của dịch vụ FlareSolverr (ví dụ: http://flaresolverr:8191)."
+        },
+        "refresh_interval": {
+          "title": "Khoảng thời gian làm mới (giây)",
+          "desc": "Khoảng thời gian tự động làm mới cf_clearance, khuyến nghị không dưới 300 giây."
+        },
+        "timeout": {
+          "title": "Thời gian chờ thách thức (giây)",
+          "desc": "Thời gian tối đa chờ FlareSolverr giải quyết thách thức CF."
+        },
+        "cf_clearance": {
+          "title": "CF Clearance",
+          "desc": "Cookie Cloudflare Clearance để vượt qua xác minh chống bot. Sẽ được hệ thống tự động quản lý khi bật tự động làm mới."
+        },
+        "browser": {
+          "title": "Dấu vân tay trình duyệt",
+          "desc": "Định danh dấu vân tay trình duyệt curl_cffi (ví dụ chrome136). Sẽ được hệ thống tự động quản lý khi bật tự động làm mới."
+        },
+        "user_agent": {
+          "title": "User-Agent",
+          "desc": "Chuỗi User-Agent của yêu cầu HTTP. Sẽ được hệ thống tự động quản lý khi bật tự động làm mới."
+        }
+      },
+      "retry": {
+        "max_retry": {
+          "title": "Số lần thử lại tối đa",
+          "desc": "Số lần thử lại tối đa khi yêu cầu đến dịch vụ Grok thất bại."
+        },
+        "retry_status_codes": {
+          "title": "Mã trạng thái thử lại",
+          "desc": "Danh sách mã trạng thái HTTP kích hoạt thử lại."
+        },
+        "reset_session_status_codes": {
+          "title": "Mã trạng thái đặt lại session",
+          "desc": "Danh sách mã trạng thái HTTP kích hoạt việc tạo lại session (dùng để xoay proxy)."
+        },
+        "retry_backoff_base": {
+          "title": "Độ trễ backoff cơ bản",
+          "desc": "Độ trễ cơ bản (giây) cho backoff khi thử lại."
+        },
+        "retry_backoff_factor": {
+          "title": "Hệ số backoff",
+          "desc": "Hệ số nhân theo cấp số mũ cho backoff khi thử lại."
+        },
+        "retry_backoff_max": {
+          "title": "Backoff tối đa",
+          "desc": "Độ trễ tối đa (giây) cho một lần chờ thử lại."
+        },
+        "retry_budget": {
+          "title": "Ngân sách backoff",
+          "desc": "Tổng thời gian thử lại tối đa (giây) cho một yêu cầu."
+        }
+      },
+      "chat": {
+        "concurrent": {
+          "title": "Giới hạn đồng thời",
+          "desc": "Giới hạn đồng thời của giao diện Reverse."
+        },
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn của giao diện Reverse (giây)."
+        },
+        "stream_timeout": {
+          "title": "Hết hạn stream nhàn rỗi",
+          "desc": "Thời gian hết hạn khi stream không có hoạt động (giây)."
+        }
+      },
+      "video": {
+        "enable_public_asset": {
+          "title": "Liên kết tài sản công khai",
+          "desc": "Có tạo tài sản Public sau khi sinh video xong hay không."
+        },
+        "concurrent": {
+          "title": "Giới hạn đồng thời",
+          "desc": "Giới hạn đồng thời của giao diện Reverse."
+        },
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn của giao diện Reverse (giây)."
+        },
+        "stream_timeout": {
+          "title": "Hết hạn stream nhàn rỗi",
+          "desc": "Thời gian hết hạn khi stream không có hoạt động (giây)."
+        },
+        "upscale_timing": {
+          "title": "Thời điểm upscale",
+          "desc": "Chế độ upscale 720p cho pool Basic: single sẽ upscale sau mỗi lần mở rộng, complete sẽ upscale một lần sau khi tất cả lần mở rộng đã xong."
+        }
+      },
+      "image": {
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn của yêu cầu WebSocket (giây)."
+        },
+        "stream_timeout": {
+          "title": "Hết hạn stream nhàn rỗi",
+          "desc": "Thời gian hết hạn nhàn rỗi của stream WebSocket (giây)."
+        },
+        "final_timeout": {
+          "title": "Hết hạn ảnh cuối",
+          "desc": "Số giây chờ đợi ảnh cuối sau khi nhận được ảnh mức trung."
+        },
+        "blocked_grace_seconds": {
+          "title": "Số giây ân hạn khi kiểm duyệt",
+          "desc": "Số giây ân hạn để xác định nghi ngờ bị kiểm duyệt sau khi nhận được ảnh mức trung (mặc định 10 giây, có thể tùy chỉnh)."
+        },
+        "nsfw": {
+          "title": "Chế độ NSFW",
+          "desc": "Có bật NSFW cho các yêu cầu WebSocket hay không."
+        },
+        "medium_min_bytes": {
+          "title": "Số byte tối thiểu của ảnh trung",
+          "desc": "Số byte tối thiểu để xác định ảnh chất lượng trung."
+        },
+        "final_min_bytes": {
+          "title": "Số byte tối thiểu của ảnh cuối",
+          "desc": "Số byte tối thiểu để xác định ảnh cuối (thường JPG > 100KB)."
+        },
+        "blocked_parallel_enabled": {
+          "title": "Bật bồi thường song song",
+          "desc": "Có bật sinh bồi thường song song khi nghi ngờ bị kiểm duyệt/chặn hay không."
+        },
+        "blocked_parallel_attempts": {
+          "title": "Số lần bồi thường song song khi bị chặn",
+          "desc": "Số lần tự động sinh bồi thường song song khi nghi ngờ bị kiểm duyệt/chặn khiến không có ảnh cuối."
+        }
+      },
+      "imagine_fast": {
+        "n": {
+          "title": "Số lượng tạo",
+          "desc": "Số lượng tạo thống nhất phía server chỉ dùng cho grok-imagine-1.0-fast (1-10)."
+        },
+        "size": {
+          "title": "Kích thước ảnh",
+          "desc": "Kích thước thống nhất phía server chỉ dùng cho grok-imagine-1.0-fast."
+        },
+        "response_format": {
+          "title": "Định dạng phản hồi",
+          "desc": "Định dạng phản hồi thống nhất phía server chỉ dùng cho grok-imagine-1.0-fast."
+        }
+      },
+      "asset": {
+        "upload_concurrent": {
+          "title": "Đồng thời tải lên",
+          "desc": "Số lượng tải lên đồng thời tối đa. Khuyến nghị: 30."
+        },
+        "upload_timeout": {
+          "title": "Hết hạn tải lên",
+          "desc": "Thời gian hết hạn tải lên (giây). Khuyến nghị: 60."
+        },
+        "download_concurrent": {
+          "title": "Đồng thời tải xuống",
+          "desc": "Số lượng tải xuống đồng thời tối đa. Khuyến nghị: 30."
+        },
+        "download_timeout": {
+          "title": "Hết hạn tải xuống",
+          "desc": "Thời gian hết hạn tải xuống (giây). Khuyến nghị: 60."
+        },
+        "list_concurrent": {
+          "title": "Đồng thời truy vấn",
+          "desc": "Số lượng truy vấn tài sản đồng thời tối đa. Khuyến nghị: 10."
+        },
+        "list_timeout": {
+          "title": "Hết hạn truy vấn",
+          "desc": "Thời gian hết hạn truy vấn tài sản (giây). Khuyến nghị: 60."
+        },
+        "list_batch_size": {
+          "title": "Kích thước lô truy vấn",
+          "desc": "Số lượng Token mỗi lô truy vấn. Khuyến nghị: 10."
+        },
+        "delete_concurrent": {
+          "title": "Đồng thời xóa",
+          "desc": "Số lượng xóa tài sản đồng thời tối đa. Khuyến nghị: 10."
+        },
+        "delete_timeout": {
+          "title": "Hết hạn xóa",
+          "desc": "Thời gian hết hạn xóa tài sản (giây). Khuyến nghị: 60."
+        },
+        "delete_batch_size": {
+          "title": "Kích thước lô xóa",
+          "desc": "Số lượng Token mỗi lô xóa. Khuyến nghị: 10."
+        }
+      },
+      "voice": {
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn của yêu cầu Voice (giây)."
+        }
+      },
+      "token": {
+        "auto_refresh": {
+          "title": "Tự động làm mới",
+          "desc": "Có bật cơ chế tự động làm mới Token hay không."
+        },
+        "refresh_interval_hours": {
+          "title": "Khoảng làm mới",
+          "desc": "Khoảng thời gian (giờ) làm mới Token thường."
+        },
+        "super_refresh_interval_hours": {
+          "title": "Khoảng làm mới Super",
+          "desc": "Khoảng thời gian (giờ) làm mới Super Token."
+        },
+        "fail_threshold": {
+          "title": "Ngưỡng thất bại",
+          "desc": "Số lần thất bại liên tiếp trước khi một Token bị đánh dấu không khả dụng."
+        },
+        "save_delay_ms": {
+          "title": "Độ trễ lưu",
+          "desc": "Độ trễ (ms) để gộp các thay đổi Token trước khi ghi."
+        },
+        "usage_flush_interval_sec": {
+          "title": "Khoảng ghi usage",
+          "desc": "Khoảng thời gian tối thiểu (giây) để ghi dữ liệu usage vào cơ sở dữ liệu."
+        },
+        "reload_interval_sec": {
+          "title": "Khoảng đồng bộ",
+          "desc": "Khoảng thời gian (giây) làm mới trạng thái Token trong môi trường nhiều worker."
+        }
+      },
+      "cache": {
+        "enable_auto_clean": {
+          "title": "Tự động dọn dẹp",
+          "desc": "Có bật tự động dọn dẹp bộ nhớ đệm theo giới hạn dung lượng hay không."
+        },
+        "limit_mb": {
+          "title": "Ngưỡng dọn dẹp",
+          "desc": "Ngưỡng dung lượng bộ nhớ đệm (MB) kích hoạt dọn dẹp."
+        }
+      },
+      "nsfw": {
+        "concurrent": {
+          "title": "Giới hạn đồng thời",
+          "desc": "Số lượng yêu cầu đồng thời tối đa khi bật NSFW hàng loạt. Khuyến nghị: 10."
+        },
+        "batch_size": {
+          "title": "Kích thước lô",
+          "desc": "Số lượng xử lý mỗi lô khi bật NSFW. Khuyến nghị: 50."
+        },
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn cho các yêu cầu liên quan đến NSFW (giây). Khuyến nghị: 60."
+        }
+      },
+      "usage": {
+        "concurrent": {
+          "title": "Giới hạn đồng thời",
+          "desc": "Số lượng yêu cầu đồng thời tối đa khi làm mới usage hàng loạt. Khuyến nghị: 10."
+        },
+        "batch_size": {
+          "title": "Kích thước lô",
+          "desc": "Số lượng xử lý mỗi lô khi làm mới usage. Khuyến nghị: 50."
+        },
+        "timeout": {
+          "title": "Hết hạn yêu cầu",
+          "desc": "Thời gian hết hạn của truy vấn usage (giây). Khuyến nghị: 60."
+        }
+      }
+    }
+  },
+  "token": {
+    "pageTitle": "Grok2API - Quản lý Token",
+    "title": "Danh sách Token",
+    "subtitle": "Quản lý pool dịch vụ Token của Grok2API.",
+    "import": "Nhập",
+    "add": "Thêm",
+    "statTotal": "Tổng số Token",
+    "statActive": "Hoạt động",
+    "statCooling": "Bị giới hạn tốc độ",
+    "statInvalid": "Không hợp lệ",
+    "statChatQuota": "Chat còn lại",
+    "statImageQuota": "Image còn lại",
+    "statVideoQuota": "Video còn lại",
+    "statVideoUnavailable": "Không khả dụng",
+    "statTotalCalls": "Tổng số lần gọi",
+    "tabAll": "Tất cả",
+    "tabActive": "Hoạt động",
+    "tabCooling": "Bị giới hạn",
+    "tabExpired": "Hết hạn",
+    "tabNsfw": "Đã bật NSFW",
+    "tabNoNsfw": "Chưa bật NSFW",
+    "statusFilterAria": "Bộ lọc trạng thái Token",
+    "tableToken": "Token",
+    "tableType": "Loại",
+    "tableStatus": "Trạng thái",
+    "tableQuota": "Hạn mức",
+    "tableNote": "Ghi chú",
+    "tableActions": "Thao tác",
+    "refreshStatus": "Trạng thái làm mới",
+    "emptyState": "Chưa có Token. Hãy bấm Nhập hoặc Thêm ở góc trên bên phải.",
+    "emptyFilterState": "Không có kết quả cho bộ lọc hiện tại. Hãy thử bộ lọc khác.",
+    "selectPage": "Chọn trang này",
+    "selectAllFiltered": "Chọn tất cả",
+    "clearSelection": "Bỏ chọn",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "perPage": "{size} / trang",
+    "pagination": "Trang {current} / {total} · {count} mục",
+    "batchExport": "Xuất",
+    "batchRefresh": "Làm mới",
+    "batchDisable": "Tắt",
+    "batchEnable": "Bật",
+    "batchDelete": "Xóa",
+    "importTitle": "Nhập Token hàng loạt",
+    "importTargetPool": "Pool đích",
+    "importTokenList": "Danh sách Token (mỗi dòng một Token)",
+    "importPlaceholder": "Dán Token, mỗi dòng một Token...",
+    "startImport": "Bắt đầu nhập",
+    "editTitle": "Chỉnh sửa Token",
+    "addTitle": "Thêm Token",
+    "editType": "Loại",
+    "editQuota": "Hạn mức",
+    "editNote": "Ghi chú",
+    "editNotePlaceholder": "Ghi chú tùy chọn",
+    "tokenEmpty": "Token không được để trống",
+    "tokenExists": "Token đã tồn tại",
+    "confirmDelete": "Bạn có chắc muốn xóa Token này không?",
+    "confirmDisable": "Bạn có chắc muốn tắt Token này không?\n{token}",
+    "confirmEnable": "Bạn có chắc muốn bật Token này không?\n{token}",
+    "confirmBatchDelete": "Bạn có chắc muốn xóa {count} Token đã chọn không?",
+    "confirmBatchDisable": "Bạn có chắc muốn tắt {count} Token đã chọn không?",
+    "confirmBatchEnable": "Bạn có chắc muốn bật {count} Token đã chọn không?",
+    "disableToken": "Tắt",
+    "enableToken": "Bật",
+    "disableDone": "Đã tắt Token",
+    "enableDone": "Đã bật Token",
+    "batchDisableDone": "Đã tắt hàng loạt",
+    "batchEnableDone": "Đã bật hàng loạt",
+    "noTokenToDisable": "Tất cả Token đã chọn đều đang ở trạng thái tắt",
+    "noTokenToEnable": "Tất cả Token đã chọn đều đang ở trạng thái bật",
+    "deleteDone": "Đã xóa xong",
+    "refreshDone": "Đã làm mới xong",
+    "refreshSuccess": "Làm mới thành công",
+    "refreshFailed": "Làm mới thất bại",
+    "refreshError": "Làm mới thất bại: {msg}",
+    "requestError": "Lỗi yêu cầu",
+    "notValidJson": "Phản hồi không phải JSON hợp lệ (HTTP {status})",
+    "listEmpty": "Danh sách trống",
+    "stopRefresh": "Đã dừng làm mới",
+    "stopDelete": "Đã dừng xóa",
+    "stopNsfw": "Đã dừng NSFW",
+    "nsfwConfirm": "Bật chế độ NSFW cho {count} Token đã chọn?",
+    "nsfwEnable": "Bật NSFW",
+    "nsfwDone": "Đã bật NSFW xong",
+    "nsfwResult": "Đã bật NSFW xong: thành công {ok}, thất bại {fail}",
+    "nsfwFailed": "Bật thất bại: {msg}",
+    "emptyResponse": "Phản hồi rỗng (HTTP {status})"
+  },
+  "cache": {
+    "pageTitle": "Grok2API - Quản lý bộ nhớ đệm",
+    "title": "Quản lý bộ nhớ đệm",
+    "subtitle": "Quản lý tài nguyên cục bộ và bộ nhớ đệm tài sản trực tuyến.",
+    "localImages": "Ảnh cục bộ",
+    "localVideos": "Video cục bộ",
+    "onlineAssets": "Tài sản trực tuyến",
+    "tableFile": "Tệp",
+    "tableSize": "Kích thước",
+    "tableTime": "Thời gian",
+    "tableActions": "Thao tác",
+    "tableToken": "Token",
+    "tableType": "Loại",
+    "tableAssetCount": "Số tài sản",
+    "tableLastClear": "Lần xóa gần nhất",
+    "selectPage": "Chọn trang này",
+    "selectAllFiles": "Chọn tất cả",
+    "clearSelection": "Bỏ chọn",
+    "prevPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "perPageLabel": "Mỗi trang",
+    "perPage": "{size} / trang",
+    "pagination": "Trang {current} / {total} · {count} mục",
+    "notLoaded": "Chưa tải",
+    "noAccounts": "Không có tài khoản khả dụng",
+    "noFiles": "Không có tệp",
+    "noTokenAvailable": "Không có Token khả dụng",
+    "cannotConnect": "Không thể kết nối",
+    "lastClear": "Lần xóa gần nhất: {time}",
+    "clear": "Xóa sạch",
+    "clean": "Dọn dẹp",
+    "confirmClearImage": "Bạn có chắc muốn xóa toàn bộ cache ảnh cục bộ không?",
+    "confirmClearVideo": "Bạn có chắc muốn xóa toàn bộ cache video cục bộ không?",
+    "clearSuccess": "Dọn dẹp thành công, giải phóng {size} MB",
+    "clearFailed": "Dọn dẹp thất bại",
+    "confirmDeleteFile": "Bạn có chắc muốn xóa tệp này không?",
+    "confirmBatchDeleteFiles": "Bạn có chắc muốn xóa {count} tệp đã chọn không?",
+    "noFilesSelected": "Chưa chọn tệp",
+    "deletedFiles": "Đã xóa {count} tệp",
+    "deleteResult": "Đã xóa xong: thành công {success}, thất bại {failed}",
+    "loadStatsFailed": "Tải thống kê thất bại",
+    "selectAccountsToLoad": "Vui lòng chọn tài khoản để tải",
+    "selectAccountsToClear": "Vui lòng chọn tài khoản để xóa",
+    "confirmClearAccounts": "Bạn có chắc muốn xóa tài sản trực tuyến của {count} tài khoản đã chọn không?",
+    "confirmClearAccount": "Bạn có chắc muốn xóa tài sản trực tuyến của tài khoản {label} không?",
+    "batchCleanInProgress": "Đang dọn dẹp hàng loạt tài sản trực tuyến, vui lòng đợi...",
+    "cleanInProgress": "Đang dọn dẹp tài sản trực tuyến, vui lòng đợi...",
+    "batchCleanDone": "Đã hoàn tất dọn dẹp hàng loạt",
+    "cleanResult": "Đã dọn dẹp xong (thành công: {success}, thất bại: {failed})",
+    "cleanFailedEntry": "Dọn dẹp thất bại",
+    "requestTimeout": "Yêu cầu hết hạn hoặc thất bại",
+    "loadDone": "Đã tải xong",
+    "loadingStatus": "Đang tải",
+    "loadStopped": "Đã dừng tải",
+    "loadFailedMsg": "Tải thất bại: {msg}",
+    "stoppedLoadRequests": "Đã dừng các yêu cầu tải còn lại",
+    "cleanStopped": "Đã dừng dọn dẹp",
+    "cleanFailedMsg": "Dọn dẹp thất bại: {msg}",
+    "stoppedCleanRequests": "Đã dừng các yêu cầu dọn dẹp còn lại"
+  },
+  "chat": {
+    "pageTitle": "Grok2API - Chat",
+    "title": "Chat",
+    "subtitle": "Trò chuyện với Grok thông qua giao diện chat",
+    "sessions": "Phiên trò chuyện",
+    "newChat": "Mới",
+    "collapseSidebar": "Thu gọn",
+    "expandSidebar": "Mở rộng",
+    "sessionList": "Danh sách phiên",
+    "newSession": "Phiên mới",
+    "ready": "Sẵn sàng",
+    "emptyState": "Nhập một tin nhắn để bắt đầu cuộc trò chuyện.",
+    "uploadFile": "Tải tệp lên",
+    "placeholder": "Hỏi bất cứ điều gì",
+    "settings": "Cài đặt",
+    "send": "Gửi",
+    "temperature": "Nhiệt độ",
+    "topP": "Top P",
+    "systemPrompt": "System Prompt",
+    "systemPromptPlaceholder": "Tùy chọn, đặt system prompt",
+    "fileLabel": "[Tệp]",
+    "compositeContent": "[Nội dung tổng hợp]",
+    "storageFull": "Bộ nhớ cục bộ đã đầy, một số phiên chưa được lưu",
+    "attachmentNoEdit": "Tin nhắn đính kèm hiện chưa hỗ trợ chỉnh sửa",
+    "saveEdit": "Lưu",
+    "saveEditTitle": "Lưu chỉnh sửa",
+    "cancelEdit": "Hủy",
+    "cancelEditTitle": "Hủy chỉnh sửa",
+    "contentEmpty": "Nội dung không được để trống",
+    "editMessage": "Chỉnh sửa",
+    "editMessageTitle": "Chỉnh sửa nội dung tin nhắn",
+    "regenerate": "Tạo lại",
+    "regenerateTitle": "Tạo lại phản hồi từ đây",
+    "retryTitle": "Thử lại câu trả lời trước",
+    "editAnswer": "Chỉnh sửa",
+    "editAnswerTitle": "Chỉnh sửa nội dung câu trả lời",
+    "copyAnswer": "Sao chép",
+    "copyAnswerTitle": "Sao chép nội dung câu trả lời",
+    "feedback": "Phản hồi",
+    "feedbackTitle": "Gửi phản hồi tới Grok2API",
+    "noContentToCopy": "Không có nội dung để sao chép",
+    "noChatToRetry": "Không có cuộc trò chuyện để thử lại",
+    "requestFailedCheck": "Yêu cầu thất bại, vui lòng kiểm tra trạng thái dịch vụ",
+    "requestFailedStatus": "Yêu cầu thất bại: {status}",
+    "clickRetry": "Bấm để thử lại",
+    "thinking": "Đang suy nghĩ",
+    "thinkingSec": "Đang suy nghĩ {sec} giây",
+    "thought": "Đã suy nghĩ",
+    "thinkLabel": "Suy nghĩ",
+    "empty": "(trống)",
+    "toolWebSearch": "Tìm kiếm web",
+    "toolImageSearch": "Tìm kiếm hình ảnh",
+    "toolAgentThink": "Lập luận",
+    "toolDefault": "Công cụ"
+  },
+  "imagine": {
+    "pageTitle": "Grok2API - Imagine thư viện ảnh",
+    "title": "Imagine thư viện ảnh",
+    "subtitle": "Liên tục tạo ảnh qua WebSocket, hiển thị thư viện base64 theo thời gian thực.",
+    "genSettings": "Cài đặt tạo",
+    "prompt": "Prompt",
+    "promptPlaceholder": "Mô tả hình ảnh bạn muốn, ví dụ: thành phố tương lai mưa đêm neon, chụp góc rộng",
+    "autoFollow": "Tự động theo sau",
+    "autoFollowDesc": "Cuộn đến mục mới nhất",
+    "autoSave": "Tự động lưu",
+    "autoSaveDesc": "Tự động lưu ảnh",
+    "aspectRatio": "Tỉ lệ khung hình",
+    "ratio2_3": "2:3 dọc",
+    "ratio1_1": "1:1 vuông",
+    "ratio3_2": "3:2 ngang",
+    "ratio16_9": "16:9 màn hình rộng",
+    "ratio9_16": "9:16 dọc",
+    "concurrent": "Số lượng đồng thời",
+    "tasks": "{n} tác vụ",
+    "concurrentTask1": "1 tác vụ",
+    "concurrentTask2": "2 tác vụ",
+    "concurrentTask3": "3 tác vụ",
+    "autoFilter": "Tự động lọc",
+    "autoFilterDesc": "Lọc ảnh không đạt yêu cầu",
+    "nsfwLabel": "NSFW",
+    "nsfwOn": "Bật",
+    "nsfwOff": "Tắt",
+    "saveLocation": "Vị trí lưu",
+    "browserDefault": "Vị trí mặc định của trình duyệt",
+    "reverseOrder": "Thêm ngược thứ tự",
+    "reverseOrderDesc": "Hiển thị mới nhất ở trên cùng",
+    "connectionStatus": "Trạng thái kết nối",
+    "connectionMode": "Chế độ kết nối",
+    "connectionModeAria": "Chế độ kết nối",
+    "imageCount": "Số lượng ảnh",
+    "activeTasks": "Tác vụ đang chạy",
+    "avgTime": "Thời gian trung bình",
+    "gallery": "Thư viện ảnh",
+    "waitingTitle": "Đang chờ kết nối",
+    "waitingSubtitle": "Sau khi bắt đầu tác vụ, các ảnh được tạo sẽ tự động xuất hiện ở đây",
+    "start": "Bắt đầu",
+    "batch": "Hàng loạt",
+    "batchDownloadTitle": "Tải xuống hàng loạt",
+    "selectAll": "Chọn tất cả",
+    "deselectAll": "Bỏ chọn tất cả",
+    "download": "Tải xuống",
+    "startedTasks": "Đã khởi động {count} tác vụ đồng thời",
+    "startedTasksSSE": "Đã khởi động {count} tác vụ đồng thời (SSE)",
+    "generatingSSE": "Đang tạo (SSE)",
+    "selectFolder": "Đã chọn thư mục: {name}",
+    "selectFolderFailed": "Chọn thư mục thất bại",
+    "noImagesSelected": "Vui lòng chọn ảnh cần tải xuống trước",
+    "jszipFailed": "Tải thư viện JSZip thất bại, vui lòng tải lại trang và thử lại",
+    "packing": "Đang đóng gói {count} ảnh...",
+    "packingBtn": "Đang đóng gói...",
+    "packingProgress": "Đang đóng gói... ({done}/{total})",
+    "noImagesDownloaded": "Không tải được ảnh nào thành công",
+    "generatingZip": "Đang tạo tệp ZIP...",
+    "packSuccess": "Đã đóng gói thành công {count} ảnh",
+    "packFailed": "Đóng gói thất bại, vui lòng thử lại"
+  },
+  "video": {
+    "pageTitle": "Grok2API - Tạo video",
+    "title": "Tạo video",
+    "subtitle": "Tạo video ngắn với ảnh tham khảo và nhiều kiểu preset.",
+    "startGenerate": "Bắt đầu tạo",
+    "genSettings": "Cài đặt tạo",
+    "prompt": "Prompt",
+    "promptPlaceholder": "Ví dụ: đường phố mưa đêm neon, quay chậm, chất film",
+    "referenceImage": "Ảnh tham khảo",
+    "referenceImagePlaceholder": "https://... hoặc data:image/...",
+    "aspectRatio": "Tỉ lệ khung hình",
+    "ratio3_2": "3:2 ngang",
+    "ratio2_3": "2:3 dọc",
+    "ratio16_9": "16:9 màn hình rộng",
+    "ratio9_16": "9:16 dọc",
+    "ratio1_1": "1:1 vuông",
+    "duration": "Thời lượng",
+    "seconds": "{n} giây",
+    "resolution": "Độ phân giải",
+    "stylePreset": "Preset phong cách",
+    "upload": "Tải lên",
+    "clearImage": "Xóa",
+    "runStatus": "Trạng thái chạy",
+    "elapsedTime": "Đã trôi qua {sec}s",
+    "elapsedTimeNone": "Đã trôi qua -",
+    "metaRatio": "Tỉ lệ",
+    "metaDuration": "Thời lượng",
+    "metaResolution": "Độ phân giải",
+    "metaPreset": "Preset",
+    "videoPreview": "Xem trước video",
+    "clearPreview": "Xóa",
+    "waitingGenerate": "Đang chờ tạo video",
+    "videoTitle": "Video {n}",
+    "open": "Mở",
+    "generatingPlaceholder": "Đang tạo...",
+    "superResolution": "Siêu phân giải",
+    "superResolutionInProgress": "Đang xử lý siêu phân giải",
+    "alreadyGenerating": "Đang tạo rồi",
+    "referenceConflict": "Ảnh tham khảo chỉ được chọn một: URL/Base64 hoặc tệp tải lên",
+    "downloadFailed": "Tải xuống thất bại, vui lòng kiểm tra liên kết video có truy cập được không",
+    "sec6": "6 giây",
+    "sec10": "10 giây",
+    "sec15": "15 giây"
+  },
+  "voice": {
+    "pageTitle": "Grok2API - LiveKit thoại",
+    "title": "LiveKit thoại",
+    "subtitle": "Phiên giọng nói LiveKit, kết nối tới Grok Voice.",
+    "startSession": "Bắt đầu phiên",
+    "stopSession": "Dừng phiên",
+    "connectionSettings": "Cài đặt kết nối",
+    "voiceLabel": "Giọng nói",
+    "personalityLabel": "Cá tính",
+    "speedLabel": "Tốc độ",
+    "settingsHint": "Mẹo: Voice / Personality sẽ được gửi lên máy chủ trước khi thiết lập kết nối.",
+    "sessionLog": "Nhật ký phiên",
+    "clearLog": "Xóa",
+    "copyLog": "Sao chép",
+    "sessionStatus": "Trạng thái phiên",
+    "audioOutput": "Đầu ra âm thanh",
+    "audioHint": "Các audio track đã đăng ký sẽ tự động được chèn vào khu vực này.",
+    "livekitSDKError": "Lỗi: SDK LiveKit không tải đúng cách, vui lòng tải lại trang",
+    "livekitLoadFailed": "Tải SDK LiveKit thất bại",
+    "secureContextBrowser": "Vui lòng dùng trình duyệt mới nhất và cấp quyền micro",
+    "secureContextHTTPS": "Vui lòng dùng HTTPS hoặc truy cập từ localhost",
+    "secureContextError": "Môi trường hiện tại không hỗ trợ quyền micro, {hint}",
+    "connectingStatus": "Đang kết nối",
+    "fetchingToken": "Đang lấy Token...",
+    "fetchTokenFailed": "Lấy Token thất bại: {status}",
+    "fetchTokenSuccess": "Lấy Token thành công",
+    "participantConnected": "Người tham gia đã kết nối: {identity}",
+    "participantDisconnected": "Người tham gia đã ngắt kết nối: {identity}",
+    "trackSubscribed": "Đã đăng ký track âm thanh: {kind}",
+    "disconnected": "Đã ngắt kết nối",
+    "connectedToServer": "Đã kết nối tới máy chủ LiveKit",
+    "inCall": "Đang trong cuộc gọi",
+    "openingMic": "Đang mở micro...",
+    "voiceEnabled": "Đã bật giọng nói",
+    "voiceConnected": "Kết nối giọng nói thành công",
+    "errorPrefix": "Lỗi: {msg}",
+    "logCopied": "Đã sao chép nhật ký",
+    "copyLogFailed": "Sao chép thất bại, vui lòng tự chọn thủ công"
+  }
+}

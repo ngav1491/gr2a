@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <title>Grok2API - Bàn làm việc NSFW</title>
+  <link rel="icon" href="/static/common/img/favicon/favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Grok2API">
+  <link rel="apple-touch-icon" href="/static/public/pwa/apple-touch-icon.png">
+  <script src="/static/vendor/tailwind/tailwindcss-cdn.js"></script>
+  <link href="/static/vendor/geist/geist-sans.css" rel="stylesheet">
+  <link href="/static/vendor/geist/geist-mono.css" rel="stylesheet">
+  <script src="/static/common/js/theme.js?v=0.1.0"></script>
+  <link href="/static/common/css/common.css?v=0.3.7" rel="stylesheet">
+  <link href="/static/common/css/toast.css" rel="stylesheet">
+  <link href="/static/public/css/nsfw.css?v=0.4.3" rel="stylesheet">
+</head>
+
+<body class="public-page min-h-screen flex flex-col" style="background-color: var(--bg);">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="app-header"></div>
+
+  <main class="flex-1 container mx-auto max-w-6xl px-4 sm:px-6 py-5 sm:py-8 fade-in">
+    <div class="space-y-4 sm:space-y-6">
+      <div class="page-head">
+        <div>
+          <h2 class="text-2xl font-semibold tracking-tight">Bàn làm việc NSFW</h2>
+          <p class="text-[var(--accents-4)] mt-1 text-sm">Trước tiên tạo 6 ảnh ứng viên, sau đó chọn 1 ảnh để tạo video song song theo parentPostId.</p>
+        </div>
+        <div class="status-stack">
+          <div id="imageStatusText" class="status-chip">Ảnh ứng viên: chưa bắt đầu</div>
+          <div id="videoStatusText" class="status-chip">Video: chưa bắt đầu</div>
+        </div>
+      </div>
+
+      <div class="h-px bg-[var(--border)]"></div>
+
+      <div class="top-grid">
+        <div class="panel">
+          <div class="panel-title">Tham số tạo</div>
+          <div class="form-grid">
+            <div class="field field-wide">
+              <label class="field-label" for="imagePromptInput">Mô tả ảnh</label>
+              <textarea id="imagePromptInput" class="geist-input form-textarea" placeholder="Mô tả ảnh ứng viên NSFW bạn muốn tạo"></textarea>
+            </div>
+            <div class="field field-wide">
+              <label class="field-label" for="videoPromptInput">Mô tả video (tùy chọn)</label>
+              <textarea id="videoPromptInput" class="geist-input form-textarea" placeholder="Để trống sẽ xử lý theo chế độ spicy; nhập nội dung sẽ dùng chế độ custom"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="ratioSelect">Tỷ lệ khung hình</label>
+              <select id="ratioSelect" class="geist-input">
+                <option value="16:9" selected>16:9</option>
+                <option value="9:16">9:16</option>
+                <option value="3:2">3:2</option>
+                <option value="2:3">2:3</option>
+                <option value="1:1">1:1</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="videoParallelSelect">Số video song song</label>
+              <select id="videoParallelSelect" class="geist-input">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="resolutionSelect">Độ phân giải</label>
+              <select id="resolutionSelect" class="geist-input">
+                <option value="480p" selected>480p</option>
+                <option value="720p">720p</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="videoLengthSelect">Thời lượng video</label>
+              <select id="videoLengthSelect" class="geist-input">
+                <option value="6" selected>6 giây</option>
+                <option value="10">10 giây</option>
+                <option value="15">15 giây</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="nsfwSelect">NSFW</label>
+              <select id="nsfwSelect" class="geist-input">
+                <option value="true" selected>Bật</option>
+                <option value="false">Tắt</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Chế độ tạo</label>
+              <div class="mode-switch" role="group" aria-label="Chế độ chất lượng NSFW">
+                <button class="mode-btn nsfw-quality-btn active" data-pro="false" type="button">Nhanh</button>
+                <button class="mode-btn nsfw-quality-btn" data-pro="true" type="button">Chất lượng</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Thao tác</div>
+          <div class="action-grid">
+            <button id="generateBatchBtn" class="geist-button text-xs px-3">Tạo 6 ảnh</button>
+            <button id="stopBatchBtn" class="geist-button-outline text-xs px-3">Dừng ứng viên</button>
+            <button id="nextBatchBtn" class="geist-button-outline text-xs px-3">Tạo thêm một lô</button>
+            <button id="clearImagesBtn" class="geist-button-outline text-xs px-3">Xóa hình ảnh</button>
+            <button id="startVideoBtn" class="geist-button text-xs px-3">Tạo video từ ảnh đã chọn</button>
+            <button id="stopVideoBtn" class="geist-button-outline text-xs px-3">Dừng video</button>
+            <button id="clearVideosBtn" class="geist-button-outline text-xs px-3 action-wide">Xóa kết quả video</button>
+          </div>
+          <div id="selectedMeta" class="selected-meta">Chưa chọn ảnh ứng viên</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Dòng ảnh ứng viên</div>
+          <div id="imageCount" class="head-meta">0 ảnh</div>
+        </div>
+        <div id="candidateEmpty" class="empty-state">Bấm "Tạo 6 ảnh" để bắt đầu</div>
+        <div id="candidateWaterfall" class="candidate-waterfall"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Kết quả video</div>
+          <div class="panel-head-actions">
+            <button id="nsfwVideoReverseBtn" type="button" class="geist-button-outline panel-toggle-btn">Hiển thị đảo ngược</button>
+            <div id="videoCount" class="head-meta">0 tác vụ</div>
+          </div>
+        </div>
+        <div id="videoEmpty" class="empty-state">Sau khi chọn ảnh ứng viên, có thể tạo song song 1~4 video</div>
+        <div id="videoResults" class="video-results"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Lớp phủ cài đặt trên di động (Bottom Sheet) -->
+  <div id="nsfwSettingsOverlay" class="nsfw-settings-overlay"></div>
+
+  <!-- Thanh Sticky hai hàng trên di động -->
+  <div id="nsfwStickyBar" class="nsfw-sticky-bar">
+    <!-- Hàng đầu: thao tác ảnh ứng viên: trái là ⚙ + phải là nút chính -->
+    <div class="nsfw-sticky-row nsfw-sticky-row--image">
+      <button class="nsfw-icon-btn" id="nsfwSettingsBtn" type="button" title="Tham số tạo" aria-label="Tham số tạo">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <!-- Khu vực thao tác bên phải: 🗑 xóa ảnh + nút chính (căn dọc với nsfw-video-actions ở hàng hai) -->
+      <div class="nsfw-image-actions">
+        <button class="nsfw-icon-btn nsfw-icon-btn--danger" id="imClearImagesBtn" type="button" title="Xóa ảnh ứng viên">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+        <!-- Nút chính: tạo 6 ảnh / tạo thêm 6 ảnh / dừng ứng viên -->
+        <button id="imGenerateBtn" class="geist-button nsfw-main-btn" type="button">
+          <svg class="nsfw-btn-play" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <svg class="nsfw-btn-stop" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <rect x="5" y="5" width="14" height="14"/>
+          </svg>
+          <span class="nsfw-btn-label">Tạo 6 ảnh</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Đường phân cách hàng -->
+    <div class="nsfw-sticky-row-sep"></div>
+
+    <!-- Hàng hai: thao tác video -->
+    <div class="nsfw-sticky-row nsfw-sticky-row--video" id="nsfwVideoRow">
+      <!-- Bên trái: tóm tắt ảnh đã chọn -->
+      <div class="nsfw-selected-label" id="nsfwSelectedLabel">Chưa chọn ảnh ứng viên</div>
+      <!-- Bên phải: thùng rác xóa video + nút chính tạo video -->
+      <div class="nsfw-video-actions">
+        <!-- Thùng rác xóa kết quả video -->
+        <button class="nsfw-icon-btn nsfw-icon-btn--danger" id="imClearVideosBtn" type="button" title="Xóa kết quả video">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+        <!-- Nút chính tạo video/dừng video -->
+        <button id="imStartVideoBtn" class="geist-button nsfw-main-btn nsfw-main-btn--video" type="button" disabled>
+          <svg class="nsfw-btn-play" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <svg class="nsfw-btn-stop" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <rect x="5" y="5" width="14" height="14"/>
+          </svg>
+          <span class="nsfw-btn-label">Tạo video</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="lightbox" class="image-lightbox">
+    <button class="lightbox-close" id="closeLightbox" aria-label="Đóng xem trước ảnh">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Ảnh trước">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Ảnh tiếp theo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-editor">
+      <div class="lightbox-edit-layout">
+        <div class="lightbox-edit-left">
+          <div class="lightbox-edit-main">
+            <textarea id="lightboxEditInput" class="lightbox-edit-input" placeholder="Nhập mô tả chỉnh sửa, ví dụ: giữ nguyên bố cục, đổi tư thế nhân vật thành đang đứng"></textarea>
+            <button id="lightboxEditSend" class="lightbox-edit-send" type="button" aria-label="Gửi chỉnh sửa ảnh" disabled>Gửi chỉnh sửa</button>
+          </div>
+          <div id="lightboxEditProgressWrap" class="lightbox-edit-progress-wrap">
+            <div id="lightboxEditProgressBar" class="lightbox-edit-progress-bar"></div>
+          </div>
+          <div id="lightboxEditProgressText" class="lightbox-edit-progress-text">Đang chỉnh sửa 0%</div>
+        </div>
+        <aside class="lightbox-history-panel">
+          <div class="lightbox-history-head">
+            <div class="lightbox-history-title">Lịch sử chỉnh sửa</div>
+            <div id="lightboxHistoryCount" class="lightbox-history-count">0 mục</div>
+          </div>
+          <div id="lightboxHistoryEmpty" class="lightbox-history-empty">Hình ảnh hiện tại chưa có lịch sử chỉnh sửa</div>
+          <div id="lightboxHistoryList" class="lightbox-history-list"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="/static/common/js/admin-auth.js?v=0.3.0"></script>
+  <script src="/static/common/js/parentpost-memory.js?v=0.1.0"></script>
+  <script src="/static/common/js/public-header.js?v=0.3.3"></script>
+  <script src="/static/common/js/footer.js?v=0.3.0"></script>
+  <script src="/static/common/js/toast.js"></script>
+  <script src="/static/common/js/prompt-enhancer.js?v=0.1.15"></script>
+  <script src="/static/common/js/pwa.js?v=0.1.1"></script>
+  <script src="/static/public/js/nsfw.js?v=0.3.9"></script>
+</body>
+
+</html>

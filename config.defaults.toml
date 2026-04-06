@@ -1,0 +1,193 @@
+# ==================== Cài đặt ứng dụng ====================
+[app]
+# Địa chỉ truy cập ứng dụng (dùng để tạo liên kết file)
+app_url = "http://127.0.0.1:8000"
+# Mật khẩu quản trị backend
+app_key = "grok2api"
+# Khóa gọi API (tuỳ chọn)
+api_key = ""
+# Có bật các tính năng public hay không
+public_enabled = false
+# Khóa gọi public (tuỳ chọn)
+public_key = ""
+# Định dạng tạo ảnh (`url` hoặc `base64`)
+image_format = "url"
+# Định dạng tạo video (`html` hoặc `url`)
+video_format = "html"
+# Có bật chế độ hội thoại tạm thời hay không
+temporary = true
+# Có tắt tính năng ghi nhớ của Grok hay không
+disable_memory = true
+# Có bật phản hồi dạng stream theo mặc định hay không
+stream = true
+# Có bật hiển thị chuỗi suy nghĩ theo mặc định hay không
+thinking = true
+# Có tạo fingerprint Statsig động hay không
+dynamic_statsig = true
+# Danh sách thẻ đặc biệt cần lọc
+filter_tags = ["xaiartifact","xai:tool_usage_card"]
+# Có ghi log vận hành ứng dụng vào `logs/app_YYYY-MM-DD.log` hay không
+app_log_enabled = true
+# Có ghi log bắt gói chi tiết cho hội thoại hay không (dùng để kiểm tra nguồn ảnh, phản hồi thẻ gốc, v.v.)
+chat_capture_enabled = true
+# Đường dẫn file log bắt gói chi tiết hội thoại (tương đối với thư mục gốc dự án)
+chat_capture_file = "logs/app_chat_capture.jsonl"
+
+
+# ==================== Cấu hình proxy ====================
+[proxy]
+# Địa chỉ proxy cơ bản (proxy tới trang chính thức của Grok)
+base_proxy_url = ""
+# Địa chỉ proxy tài nguyên (proxy tài nguyên tĩnh như ảnh/video)
+asset_proxy_url = ""
+# Có bật tự động làm mới CF hay không
+enabled = false
+# Địa chỉ dịch vụ FlareSolverr (tự động thiết lập qua biến môi trường `FLARESOLVERR_URL`)
+flaresolverr_url = ""
+# Khoảng thời gian làm mới (giây)
+refresh_interval = 3600
+# Thời gian chờ thử thách CF hết hạn (giây)
+timeout = 60
+# Cloudflare Clearance Cookie
+cf_clearance = ""
+# Dấu vân tay trình duyệt `curl_cffi`
+browser = "chrome136"
+# Chuỗi User-Agent
+user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+
+
+# ==================== Chiến lược thử lại ====================
+[retry]
+# Số lần thử lại tối đa
+max_retry = 3
+# Mã trạng thái HTTP kích hoạt thử lại
+retry_status_codes = [401,429,403]
+# Độ trễ backoff cơ sở (giây)
+retry_backoff_base = 0.5
+# Hệ số backoff
+retry_backoff_factor = 2.0
+# Độ trễ tối đa cho mỗi lần thử lại (giây)
+retry_backoff_max = 20.0
+# Tổng ngân sách thời gian thử lại (giây)
+retry_budget = 60.0
+
+
+# ==================== Quản lý pool Token ====================
+[token]
+# Có bật tự động làm mới Token hay không
+auto_refresh = true
+# Khoảng thời gian làm mới Token thường (giờ)
+refresh_interval_hours = 8
+# Khoảng thời gian làm mới Super Token (giờ)
+super_refresh_interval_hours = 2
+# Ngưỡng Token thất bại liên tiếp
+fail_threshold = 5
+# Độ trễ lưu thay đổi Token (mili giây)
+save_delay_ms = 500
+# Khoảng thời gian đồng bộ trạng thái giữa nhiều worker (giây)
+reload_interval_sec = 30
+
+# ==================== Cấu hình định tuyến mô hình ====================
+[model_routing]
+# Cấu hình định tuyến thủ công từ mô hình tới pool Token.
+# Giá trị hỗ trợ chuỗi (một pool) hoặc mảng chuỗi (fallback theo thứ tự).
+# Ví dụ: { "grok-4.20-expert" = "ssoSuper", "grok-4.20-auto" = ["ssoBasic", "ssoSuper"] }
+model_pools = {}
+
+# ==================== Quản lý bộ nhớ đệm ====================
+[cache]
+# Có bật dọn dẹp tự động hay không
+enable_auto_clean = true
+# Giới hạn kích thước bộ nhớ đệm (MB)
+limit_mb = 512
+
+# ==================== Cấu hình hội thoại ====================
+[chat]
+# Giới hạn đồng thời của giao diện reverse
+concurrent = 50
+# Thời gian chờ kết nối (giây), dùng để thất bại nhanh trên mạng yếu
+connect_timeout = 12
+# Thời gian chờ của giao diện reverse (giây)
+timeout = 60
+# Thời gian chờ gói đầu tiên (giây); nếu đã kết nối nhưng lâu không có phản hồi thì sẽ timeout nhanh
+first_token_timeout = 20
+# Thời gian chờ nhàn rỗi của luồng stream (giây)
+stream_timeout = 60
+
+# ==================== Cấu hình ảnh ====================
+[image]
+# Thời gian chờ yêu cầu WebSocket (giây)
+timeout = 60
+# Thời gian chờ nhàn rỗi của luồng WebSocket (giây)
+stream_timeout = 60
+# Số giây chờ ảnh cuối sau khi đã có ảnh chất lượng trung bình
+final_timeout = 15
+# Có bật NSFW hay không
+nsfw = true
+# Số byte tối thiểu để xác định là ảnh chất lượng trung bình
+medium_min_bytes = 30000
+# Số byte tối thiểu để xác định là ảnh cuối
+final_min_bytes = 100000
+
+# ==================== Cấu hình video ====================
+[video]
+# Giới hạn đồng thời của giao diện reverse
+concurrent = 100
+# Thời gian chờ của giao diện reverse (giây)
+timeout = 60
+# Thời gian chờ nhàn rỗi của luồng stream (giây)
+stream_timeout = 60
+
+# ==================== Cấu hình giọng nói ====================
+[voice]
+# Thời gian chờ yêu cầu Voice (giây)
+timeout = 60
+# Địa chỉ tín hiệu LiveKit (tuỳ chọn, ưu tiên hơn giá trị trả về từ upstream)
+livekit_url = ""
+# Danh sách ứng viên địa chỉ tín hiệu LiveKit (tuỳ chọn, hỗ trợ fallback nhiều địa chỉ)
+livekit_urls = []
+# Có bật proxy signal cùng miền hay không (dùng làm phương án dự phòng cho di động)
+signal_proxy_enabled = true
+# Địa chỉ proxy signal (tuỳ chọn; để trống sẽ tự tạo theo tên miền hiện tại)
+signal_proxy_url = ""
+
+# ==================== Cấu hình tài nguyên ====================
+[asset]
+# Số lượng tải lên đồng thời
+upload_concurrent = 100
+# Thời gian chờ tải lên (giây)
+upload_timeout = 60
+# Số lượng tải xuống đồng thời
+download_concurrent = 100
+# Thời gian chờ tải xuống (giây)
+download_timeout = 60
+# Số lượng truy vấn tài nguyên đồng thời
+list_concurrent = 100
+# Thời gian chờ truy vấn tài nguyên (giây)
+list_timeout = 60
+# Kích thước lô truy vấn tài nguyên (theo chiều Token)
+list_batch_size = 50
+# Số lượng xoá tài nguyên đồng thời
+delete_concurrent = 100
+# Thời gian chờ xoá tài nguyên (giây)
+delete_timeout = 60
+# Kích thước lô xoá tài nguyên (theo chiều Token)
+delete_batch_size = 50
+
+# ==================== NSFW ====================
+[nsfw]
+# Giới hạn đồng thời khi bật NSFW hàng loạt
+concurrent = 60
+# Kích thước lô khi bật NSFW hàng loạt
+batch_size = 30
+# Thời gian chờ yêu cầu NSFW (giây)
+timeout = 60
+
+# ==================== Cấu hình mức sử dụng ====================
+[usage]
+# Giới hạn đồng thời khi bật Usage hàng loạt
+concurrent = 100
+# Kích thước lô khi bật Usage hàng loạt
+batch_size = 50
+# Thời gian chờ yêu cầu Usage (giây)
+timeout = 60
