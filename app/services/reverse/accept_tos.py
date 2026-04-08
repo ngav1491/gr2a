@@ -3,6 +3,7 @@ Reverse interface: accept ToS (gRPC-Web).
 """
 
 from curl_cffi.requests import AsyncSession
+from curl_cffi.requests.errors import RequestsError
 
 from app.core.logger import logger
 from app.core.config import get_config
@@ -12,6 +13,23 @@ from app.services.reverse.utils.retry import retry_on_status
 from app.services.reverse.utils.grpc import GrpcClient, GrpcStatus
 
 ACCEPT_TOS_API = "https://accounts.x.ai/auth_mgmt.AuthManagement/SetTosAcceptedVersion"
+
+
+def _is_transient_network_error(err: Exception) -> bool:
+    s = str(err or "").lower()
+    keywords = (
+        "curl: (28)",
+        "curl: (35)",
+        "tls connect error",
+        "ssl connect error",
+        "failed to connect",
+        "couldn't connect",
+        "connection timed out",
+        "connection reset",
+        "network is unreachable",
+        "timed out",
+    )
+    return any(k in s for k in keywords)
 
 
 class AcceptTosReverse:
@@ -55,14 +73,22 @@ class AcceptTosReverse:
             browser = get_config("proxy.browser")
 
             async def _do_request():
-                response = await session.post(
-                    ACCEPT_TOS_API,
-                    headers=headers,
-                    data=payload,
-                    timeout=timeout,
-                    proxies=proxies,
-                    impersonate=browser,
-                )
+                try:
+                    response = await session.post(
+                        ACCEPT_TOS_API,
+                        headers=headers,
+                        data=payload,
+                        timeout=timeout,
+                        proxies=proxies,
+                        impersonate=browser,
+                    )
+                except RequestsError as e:
+                    if _is_transient_network_error(e):
+                        raise UpstreamException(
+                            message=f"AcceptTosReverse transient network error: {e}",
+                            details={"status": 599, "error": str(e)},
+                        ) from e
+                    raise
 
                 if response.status_code != 200:
                     logger.error(
@@ -74,11 +100,16 @@ class AcceptTosReverse:
                         details={"status": response.status_code},
                     )
 
-                logger.debug(f"AcceptTosReverse: Request successful, {response.status_code}")
+                logger.debug(
+                    f"AcceptTosReverse: Request successful, {response.status_code}"
+                )
 
                 return response
 
-            response = await retry_on_status(_do_request)
+            response = await retry_on_status(
+                _do_request,
+                retry_status_codes=[502, 599],
+            )
 
             _, trailers = GrpcClient.parse_response(
                 response.content,

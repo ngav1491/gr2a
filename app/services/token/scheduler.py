@@ -62,8 +62,10 @@ class TokenRefreshScheduler:
                     if lock is not None and lock_acquired:
                         try:
                             await lock.release()
-                        except Exception:
-                            pass
+                        except (asyncio.TimeoutError, ConnectionError) as e:
+                            logger.debug(f"Lock release issue (expected): {e}")
+                        except Exception as e:
+                            logger.warning(f"Unexpected error releasing lock: {e}")
 
                 await asyncio.sleep(self.interval_seconds)
 

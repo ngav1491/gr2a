@@ -132,7 +132,7 @@ class AppChatReverse:
         image_generation_count: int | None = None,
     ) -> Any:
         """Send app chat request to Grok.
-        
+
         Args:
             session: AsyncSession, the session to use for the request.
             token: str, the SSO token.
@@ -186,8 +186,7 @@ class AppChatReverse:
                 float(get_config("image.timeout") or 60.0),
             )
             connect_timeout = float(
-                get_config("chat.connect_timeout")
-                or min(max(base_timeout, 1.0), 12.0)
+                get_config("chat.connect_timeout") or min(max(base_timeout, 1.0), 12.0)
             )
             # curl_cffi ho tro (connect_timeout, read_timeout); giai doan doc stream van duoc kiem soat boi idle timeout o lop tren.
             timeout = (connect_timeout, base_timeout)
@@ -213,13 +212,16 @@ class AppChatReverse:
                     raise
 
                 if response.status_code != 200:
-
                     # Get response content
                     content = ""
                     try:
                         content = await response.text()
-                    except Exception:
-                        pass
+                    except UnicodeDecodeError as e:
+                        logger.warning(f"Failed to decode response text: {e}")
+                        content = ""
+                    except Exception as e:
+                        logger.exception(f"Unexpected error reading response text: {e}")
+                        content = ""
 
                     logger.error(
                         f"AppChatReverse: Chat failed, {response.status_code}",
@@ -269,8 +271,10 @@ class AppChatReverse:
                                 result = close_fn()
                                 if inspect.isawaitable(result):
                                     await result
-                    except Exception:
-                        pass
+                    except (IOError, OSError) as e:
+                        logger.debug(f"Error closing response (ignored): {e}")
+                    except Exception as e:
+                        logger.warning(f"Unexpected error closing response: {e}")
 
             return stream_response()
 
@@ -287,8 +291,14 @@ class AppChatReverse:
                         await TokenService.record_fail(
                             token, status, "app_chat_auth_failed"
                         )
-                    except Exception:
-                        pass
+                    except UpstreamException as e:
+                        logger.warning(
+                            f"Failed to record token failure (upstream): {e}"
+                        )
+                    except Exception as e:
+                        logger.exception(
+                            f"Unexpected error recording token failure: {e}"
+                        )
                 raise
 
             # Handle other non-upstream exceptions

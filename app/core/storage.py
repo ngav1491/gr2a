@@ -194,12 +194,16 @@ class LocalStorage(BaseStorage):
                     if locked:
                         try:
                             fcntl.flock(fd, fcntl.LOCK_UN)
-                        except Exception:
-                            pass
+                        except (IOError, OSError) as e:
+                            logger.debug(f"Error releasing file lock (ignored): {e}")
+                        except Exception as e:
+                            logger.warning(f"Unexpected error releasing file lock: {e}")
                     try:
                         fd.close()
-                    except Exception:
-                        pass
+                    except (IOError, OSError) as e:
+                        logger.debug(f"Error closing lock file (ignored): {e}")
+                    except Exception as e:
+                        logger.warning(f"Unexpected error closing lock file: {e}")
 
     async def load_config(self) -> Dict[str, Any]:
         if not CONFIG_FILE.exists():
@@ -220,9 +224,7 @@ class LocalStorage(BaseStorage):
                     continue
                 lines.append(f"[{_toml_format_key(section)}]")
                 for key, val in items.items():
-                    lines.append(
-                        f"{_toml_format_key(key)} = {_toml_format_value(val)}"
-                    )
+                    lines.append(f"{_toml_format_key(key)} = {_toml_format_value(val)}")
                 lines.append("")
 
             content = "\n".join(lines)
@@ -305,14 +307,19 @@ class RedisStorage(BaseStorage):
             if acquired:
                 try:
                     await lock.release()
-                except Exception:
-                    # Khoa co the da het han hoac bi giai phong ngoai y muon, bo qua ngoai le
-                    pass
+                except (asyncio.TimeoutError, ConnectionError) as e:
+                    # Khoa co the da het han hoac bi giai phong ngoai y muon
+                    logger.debug(f"Redis lock release issue (expected): {e}")
+                except Exception as e:
+                    logger.warning(f"Unexpected error releasing Redis lock: {e}")
 
     async def verify_connection(self) -> bool:
         try:
             return await self.redis.ping()
-        except Exception:
+        except (ConnectionError, asyncio.TimeoutError):
+            return False
+        except Exception as e:
+            logger.warning(f"Unexpected error verifying Redis connection: {e}")
             return False
 
     async def load_config(self) -> Dict[str, Any]:
@@ -333,7 +340,13 @@ class RedisStorage(BaseStorage):
 
                 try:
                     val = json_loads(val_str)
-                except Exception:
+                except (json.JSONDecodeError, ValueError, TypeError):
+                    # Not valid JSON, use as-is
+                    val = val_str
+                except Exception as e:
+                    logger.warning(
+                        f"Unexpected error parsing config value for {section}.{key}: {e}"
+                    )
                     val = val_str
                 config[section][key] = val
             return config
@@ -403,7 +416,12 @@ class RedisStorage(BaseStorage):
                 if "tags" in t_data:
                     try:
                         t_data["tags"] = json_loads(t_data["tags"])
-                    except Exception:
+                    except (json.JSONDecodeError, ValueError, TypeError):
+                        t_data["tags"] = []
+                    except Exception as e:
+                        logger.warning(
+                            f"Unexpected error parsing tags for token {tid}: {e}"
+                        )
                         t_data["tags"] = []
 
                 # Chuyen doi kieu (Redis tra ve toan bo la string)
@@ -419,8 +437,12 @@ class RedisStorage(BaseStorage):
                     if t_data.get(int_field) and t_data[int_field] != "None":
                         try:
                             t_data[int_field] = int(t_data[int_field])
-                        except Exception:
+                        except (ValueError, TypeError):
                             pass
+                        except Exception as e:
+                            logger.debug(
+                                f"Unexpected error converting {int_field} to int: {e}"
+                            )
 
                 token_lookup[tid] = t_data
 
@@ -590,8 +612,11 @@ class SQLStorage(BaseStorage):
                     await conn.execute(
                         text("CREATE INDEX idx_tokens_pool ON tokens (pool_name)")
                     )
-                except Exception:
+                except (sqlalchemy.exc.ProgrammingError, sqlalchemy.exc.IntegrityError):
+                    # Index already exists
                     pass
+                except Exception as e:
+                    logger.warning(f"Unexpected error creating index: {e}")
 
                 # Co gang tuong thich voi cau truc bang cu
                 try:
@@ -609,7 +634,11 @@ class SQLStorage(BaseStorage):
                         await conn.execute(
                             text("ALTER TABLE tokens ALTER COLUMN data TYPE TEXT")
                         )
-                except Exception:
+                except (sqlalchemy.exc.ProgrammingError, sqlalchemy.exc.IntegrityError):
+                    # Column type already correct
+                    pass
+                except Exception as e:
+                    logger.warning(f"Unexpected error during table migration: {e}")
                     pass
 
             self._initialized = True
@@ -640,8 +669,13 @@ class SQLStorage(BaseStorage):
                             text("SELECT RELEASE_LOCK(:name)"), {"name": lock_name}
                         )
                         await session.commit()
-                    except Exception:
-                        pass
+                    except (
+                        sqlalchemy.exc.ProgrammingError,
+                        sqlalchemy.exc.IntegrityError,
+                    ) as e:
+                        logger.debug(f"SQL lock release issue (expected): {e}")
+                    except Exception as e:
+                        logger.warning(f"Unexpected error releasing SQL lock: {e}")
         elif self.dialect in ("postgres", "postgresql", "pgsql"):
             lock_key = int.from_bytes(
                 hashlib.sha256(name.encode("utf-8")).digest()[:8], "big", signed=False
@@ -665,8 +699,15 @@ class SQLStorage(BaseStorage):
                             text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key}
                         )
                         await session.commit()
-                    except Exception:
-                        pass
+                    except (
+                        sqlalchemy.exc.ProgrammingError,
+                        sqlalchemy.exc.IntegrityError,
+                    ) as e:
+                        logger.debug(f"PostgreSQL lock release issue (expected): {e}")
+                    except Exception as e:
+                        logger.warning(
+                            f"Unexpected error releasing PostgreSQL lock: {e}"
+                        )
         else:
             yield
 
@@ -689,7 +730,13 @@ class SQLStorage(BaseStorage):
                         config[section] = {}
                     try:
                         val = json_loads(val_str)
-                    except Exception:
+                    except (json.JSONDecodeError, ValueError, TypeError):
+                        # Not valid JSON, use as-is
+                        val = val_str
+                    except Exception as e:
+                        logger.warning(
+                            f"Unexpected error parsing config value for {section}.{key}: {e}"
+                        )
                         val = val_str
                     config[section][key] = val
                 return config
@@ -749,8 +796,14 @@ class SQLStorage(BaseStorage):
                         else:
                             t_data = data_json
                         pools[pool_name].append(t_data)
-                    except Exception:
-                        pass
+                    except (json.JSONDecodeError, ValueError, TypeError) as e:
+                        logger.warning(
+                            f"Failed to parse token data for pool {pool_name}: {e}"
+                        )
+                    except Exception as e:
+                        logger.warning(
+                            f"Unexpected error parsing token data for pool {pool_name}: {e}"
+                        )
                 return pools
         except Exception as e:
             logger.error(f"SQLStorage: Tai Token that bai: {e}")

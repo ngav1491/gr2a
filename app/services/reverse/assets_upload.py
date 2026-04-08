@@ -71,7 +71,11 @@ class AssetsUploadReverse:
 
         try:
             parsed = json.loads(text)
-        except Exception:
+        except (json.JSONDecodeError, ValueError, TypeError):
+            plain = text.strip()
+            return plain[:300] if plain else ""
+        except Exception as e:
+            logger.warning(f"Unexpected error parsing response text: {e}")
             plain = text.strip()
             return plain[:300] if plain else ""
 
@@ -89,7 +93,11 @@ class AssetsUploadReverse:
 
     @staticmethod
     async def _urllib_post(
-        url: str, headers: dict[str, str], payload: dict[str, Any], timeout: int, proxy_url: str
+        url: str,
+        headers: dict[str, str],
+        payload: dict[str, Any],
+        timeout: int,
+        proxy_url: str,
     ) -> "AssetsUploadReverse._SimpleResponse":
         """Dung urllib trong thu vien chuan de upload du phong, vuot qua loi cua curl_cffi."""
         body = json.dumps(payload).encode("utf-8")
@@ -109,11 +117,17 @@ class AssetsUploadReverse:
                         str(k).lower(): str(v)
                         for k, v in dict((err.headers or {}).items()).items()
                     }
-                except Exception:
+                except (AttributeError, TypeError, ValueError):
+                    hdrs = {}
+                except Exception as e:
+                    logger.debug(f"Unexpected error parsing HTTP error headers: {e}")
                     hdrs = {}
                 try:
                     body = err.read().decode("utf-8", errors="replace")
-                except Exception:
+                except (IOError, OSError):
+                    body = ""
+                except Exception as e:
+                    logger.debug(f"Unexpected error reading HTTP error body: {e}")
                     body = ""
                 return status, hdrs, body
 
@@ -133,7 +147,8 @@ class AssetsUploadReverse:
                 with urllib.request.urlopen(req, timeout=timeout) as resp:
                     status = int(getattr(resp, "status", 200) or 200)
                     raw_headers = {
-                        str(k).lower(): str(v) for k, v in dict(resp.headers.items()).items()
+                        str(k).lower(): str(v)
+                        for k, v in dict(resp.headers.items()).items()
                     }
                     text = resp.read().decode("utf-8", errors="replace")
                     return status, raw_headers, text
@@ -148,7 +163,13 @@ class AssetsUploadReverse:
         )
 
     @staticmethod
-    async def request(session: AsyncSession, token: str, fileName: str, fileMimeType: str, content: str) -> Any:
+    async def request(
+        session: AsyncSession,
+        token: str,
+        fileName: str,
+        fileMimeType: str,
+        content: str,
+    ) -> Any:
         """Upload asset to Grok.
 
         Args:
@@ -264,8 +285,7 @@ class AssetsUploadReverse:
                     # Trong moi truong thuc te, nhung loi nay thuong la dao dong mang/tac dong tu upstream tam thoi, nen xu ly nhu loi co the retry.
                     if "curl: (35)" in err_msg or '"code"' in err_msg:
                         logger.warning(
-                            "AssetsUpload transient exception, mark as retryable: "
-                            "{}",
+                            "AssetsUpload transient exception, mark as retryable: {}",
                             err_msg,
                         )
                         last_fallback_error: UpstreamException | None = None
@@ -288,7 +308,9 @@ class AssetsUploadReverse:
                             except Exception:
                                 body_raw = ""
                             body_preview = AssetsUploadReverse._compact_body(body_raw)
-                            error_hint = AssetsUploadReverse._extract_error_hint(body_raw)
+                            error_hint = AssetsUploadReverse._extract_error_hint(
+                                body_raw
+                            )
                             raise UpstreamException(
                                 message=f"AssetsUpload forced direct failed: {response.status_code}",
                                 details={
@@ -329,7 +351,9 @@ class AssetsUploadReverse:
                                 return response
                             body_raw = response.text or ""
                             body_preview = AssetsUploadReverse._compact_body(body_raw)
-                            error_hint = AssetsUploadReverse._extract_error_hint(body_raw)
+                            error_hint = AssetsUploadReverse._extract_error_hint(
+                                body_raw
+                            )
                             raise UpstreamException(
                                 message=f"AssetsUpload forced urllib failed: {response.status_code}",
                                 details={
@@ -375,7 +399,9 @@ class AssetsUploadReverse:
                     status = getattr(e, "status_code", None)
                 if status == 401:
                     try:
-                        await TokenService.record_fail(token, status, "assets_upload_auth_failed")
+                        await TokenService.record_fail(
+                            token, status, "assets_upload_auth_failed"
+                        )
                     except Exception:
                         pass
                 raise

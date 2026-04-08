@@ -4,6 +4,7 @@ Reverse interface: video upscale.
 
 from typing import Any
 from curl_cffi.requests import AsyncSession
+from curl_cffi.requests.errors import RequestsError
 
 from app.core.logger import logger
 from app.core.config import get_config
@@ -13,6 +14,25 @@ from app.services.reverse.utils.headers import build_headers
 from app.services.reverse.utils.retry import retry_on_status
 
 VIDEO_UPSCALE_API = "https://grok.com/rest/media/video/upscale"
+
+
+def _is_transient_network_error(err: Exception) -> bool:
+    s = str(err or "").lower()
+    keywords = (
+        "curl: (28)",
+        "curl: (35)",
+        "tls connect error",
+        "ssl connect error",
+        "failed to connect",
+        "couldn't connect",
+        "connection timed out",
+        "connection reset",
+        "network is unreachable",
+        "timed out",
+    )
+    return any(k in s for k in keywords)
+
+
 class VideoUpscaleReverse:
     """/rest/media/video/upscale reverse interface."""
 
@@ -38,7 +58,7 @@ class VideoUpscaleReverse:
                 cookie_token=token,
                 content_type="application/json",
                 origin="https://grok.com",
-                referer=f"https://grok.com/imagine/post/{video_id}"
+                referer=f"https://grok.com/imagine/post/{video_id}",
             )
 
             # Build payload
@@ -50,14 +70,22 @@ class VideoUpscaleReverse:
             browser = get_config("proxy.browser")
 
             async def _do_request():
-                response = await session.post(
-                    VIDEO_UPSCALE_API,
-                    headers=headers,
-                    json=payload,
-                    timeout=timeout,
-                    proxies=proxies,
-                    impersonate=browser,
-                )
+                try:
+                    response = await session.post(
+                        VIDEO_UPSCALE_API,
+                        headers=headers,
+                        json=payload,
+                        timeout=timeout,
+                        proxies=proxies,
+                        impersonate=browser,
+                    )
+                except RequestsError as e:
+                    if _is_transient_network_error(e):
+                        raise UpstreamException(
+                            message=f"VideoUpscaleReverse transient network error: {e}",
+                            details={"status": 599, "error": str(e)},
+                        ) from e
+                    raise
 
                 if response.status_code != 200:
                     content = ""
@@ -76,7 +104,10 @@ class VideoUpscaleReverse:
 
                 return response
 
-            return await retry_on_status(_do_request)
+            return await retry_on_status(
+                _do_request,
+                retry_status_codes=[502, 599],
+            )
 
         except Exception as e:
             # Handle upstream exception
@@ -88,7 +119,9 @@ class VideoUpscaleReverse:
                     status = getattr(e, "status_code", None)
                 if status == 401:
                     try:
-                        await TokenService.record_fail(token, status, "video_upscale_auth_failed")
+                        await TokenService.record_fail(
+                            token, status, "video_upscale_auth_failed"
+                        )
                     except Exception:
                         pass
                 raise

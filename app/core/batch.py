@@ -37,7 +37,10 @@ async def run_batch(
     """
     try:
         batch_size = int(batch_size)
-    except Exception:
+    except (ValueError, TypeError):
+        batch_size = 50
+    except Exception as e:
+        logger.warning(f"Unexpected error parsing batch_size, using default 50: {e}")
         batch_size = 50
 
     batch_size = max(1, batch_size)
@@ -53,8 +56,10 @@ async def run_batch(
             if on_item:
                 try:
                     await on_item(item, result)
-                except Exception:
-                    pass
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:
+                    logger.warning(f"on_item callback failed for {item[:16]}...: {e}")
             return item, result
         except Exception as e:
             logger.warning(f"Batch item failed: {item[:16]}... - {e}")
@@ -64,8 +69,10 @@ async def run_batch(
             if on_item:
                 try:
                     await on_item(item, result)
-                except Exception:
-                    pass
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:
+                    logger.warning(f"on_item callback failed for {item[:16]}...: {e}")
             return item, result
 
     results: Dict[str, dict] = {}
@@ -121,9 +128,12 @@ class BatchTask:
         for q in list(self._queues):
             try:
                 q.put_nowait(event)
-            except Exception:
-                # Drop if queue is full or closed
+            except asyncio.QueueFull:
+                # Drop if queue is full (expected behavior)
                 pass
+            except Exception as e:
+                # Drop if queue is closed or other issues
+                logger.debug(f"Failed to publish batch event to queue: {e}")
 
     def record(
         self, ok: bool, *, item: Any = None, detail: Any = None, error: str = ""

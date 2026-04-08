@@ -78,8 +78,10 @@ async def _file_lock(name: str, timeout: int = 10):
             if locked:
                 try:
                     fcntl.flock(fd, fcntl.LOCK_UN)
-                except Exception:
-                    pass
+                except (IOError, OSError) as e:
+                    logger.debug(f"Error releasing file lock (ignored): {e}")
+                except Exception as e:
+                    logger.warning(f"Unexpected error releasing file lock: {e}")
             fd.close()
 
 

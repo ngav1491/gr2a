@@ -79,14 +79,18 @@ class MediaPostReverse:
             post_resp = await MediaPostReverse.get(session, token, post_text)
             post_payload = post_resp.json() if post_resp is not None else {}
         except Exception as e:
-            logger.warning(f"MediaPost metadata get failed: post_id={post_text}, error={e}")
+            logger.warning(
+                f"MediaPost metadata get failed: post_id={post_text}, error={e}"
+            )
         try:
             share_resp = await MediaPostReverse.create_link(session, token, post_text)
             share_payload = share_resp.json() if share_resp is not None else {}
             if isinstance(share_payload, dict):
                 share_link = str(share_payload.get("shareLink") or "").strip()
         except Exception as e:
-            logger.warning(f"MediaPost metadata create-link failed: post_id={post_text}, error={e}")
+            logger.warning(
+                f"MediaPost metadata create-link failed: post_id={post_text}, error={e}"
+            )
 
         canonical_post_id = post_text
         if share_link:
@@ -100,7 +104,9 @@ class MediaPostReverse:
             "share_link": share_link,
             "media_type": str(media_type or post.get("mediaType") or "").strip(),
             "media_url": str(post.get("mediaUrl") or "").strip(),
-            "thumbnail_url": str(post.get("thumbnailImageUrl") or thumbnail_url or "").strip(),
+            "thumbnail_url": str(
+                post.get("thumbnailImageUrl") or thumbnail_url or ""
+            ).strip(),
             "mime_type": str(post.get("mimeType") or "").strip(),
             "original_post_id": str(post.get("originalPostId") or "").strip(),
             "original_ref_type": str(post.get("originalRefType") or "").strip(),
@@ -117,7 +123,11 @@ class MediaPostReverse:
 
     @staticmethod
     async def _urllib_post(
-        url: str, headers: dict[str, str], payload: dict[str, Any], timeout: int, proxy_url: str
+        url: str,
+        headers: dict[str, str],
+        payload: dict[str, Any],
+        timeout: int,
+        proxy_url: str,
     ) -> "MediaPostReverse._SimpleResponse":
         body = json.dumps(payload).encode("utf-8")
         opener = None
@@ -132,14 +142,16 @@ class MediaPostReverse:
                 with opener.open(req, timeout=timeout) as resp:
                     status = int(getattr(resp, "status", 200) or 200)
                     raw_headers = {
-                        str(k).lower(): str(v) for k, v in dict(resp.headers.items()).items()
+                        str(k).lower(): str(v)
+                        for k, v in dict(resp.headers.items()).items()
                     }
                     text = resp.read().decode("utf-8", errors="replace")
                     return status, raw_headers, text
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 status = int(getattr(resp, "status", 200) or 200)
                 raw_headers = {
-                    str(k).lower(): str(v) for k, v in dict(resp.headers.items()).items()
+                    str(k).lower(): str(v)
+                    for k, v in dict(resp.headers.items()).items()
                 }
                 text = resp.read().decode("utf-8", errors="replace")
                 return status, raw_headers, text
@@ -245,7 +257,7 @@ class MediaPostReverse:
                     logger.error(
                         "MediaPostReverse: Media post create failed, status={}, body={}",
                         response.status_code,
-                        content or '-',
+                        content or "-",
                         extra={"error_type": "UpstreamException"},
                     )
                     raise UpstreamException(
@@ -267,7 +279,9 @@ class MediaPostReverse:
                     status = getattr(e, "status_code", None)
                 if status == 401:
                     try:
-                        await TokenService.record_fail(token, status, "media_post_auth_failed")
+                        await TokenService.record_fail(
+                            token, status, "media_post_auth_failed"
+                        )
                     except Exception:
                         pass
                 raise
@@ -283,58 +297,192 @@ class MediaPostReverse:
             )
 
     @staticmethod
-    async def get(session: AsyncSession, token: str, post_id: str) -> Any:
-        """Lay metadata cua media post."""
-        try:
-            base_proxy = get_config("proxy.base_proxy_url")
-            proxies = {"http": base_proxy, "https": base_proxy} if base_proxy else None
-            proxy_url = base_proxy
-            headers = build_headers(
-                cookie_token=token,
-                content_type="application/json",
-                origin="https://grok.com",
-                referer="https://grok.com",
+    async def get(
+        session: AsyncSession, token: str, post_id: str, max_retries: int = 3
+    ) -> Any:
+        post_text = str(post_id or "").strip()
+        if not post_text:
+            raise UpstreamException(
+                message="MediaPostReverse: post_id is empty",
+                details={"status": 400, "error": "post_id is empty"},
             )
-            payload = {"id": str(post_id or "").strip()}
-            timeout = get_config("video.timeout")
-            browser = get_config("proxy.browser")
 
-            async def _do_request():
+        base_proxy = get_config("proxy.base_proxy_url")
+        proxies = {"http": base_proxy, "https": base_proxy} if base_proxy else None
+        proxy_url = base_proxy
+        headers = build_headers(
+            cookie_token=token,
+            content_type="application/json",
+            origin="https://grok.com",
+            referer="https://grok.com",
+        )
+        payload = {"id": post_text}
+        timeout = get_config("video.timeout")
+        browser = get_config("proxy.browser")
+
+        async def _do_request():
+            try:
+                response = await session.post(
+                    MEDIA_POST_GET_API,
+                    headers=headers,
+                    json=payload,
+                    timeout=timeout,
+                    proxies=proxies,
+                    impersonate=browser,
+                )
+            except Exception as first_err:
+                logger.warning(
+                    "MediaPostReverse get primary request failed, fallback direct: "
+                    f"error={first_err}"
+                )
                 try:
                     response = await session.post(
                         MEDIA_POST_GET_API,
                         headers=headers,
                         json=payload,
                         timeout=timeout,
-                        proxies=proxies,
-                        impersonate=browser,
                     )
-                except Exception as first_err:
+                except Exception as second_err:
                     logger.warning(
-                        "MediaPostReverse get primary request failed, fallback direct: "
-                        f"error={first_err}"
+                        "MediaPostReverse get direct curl request failed, "
+                        f"fallback urllib: error={second_err}"
                     )
-                    try:
-                        response = await session.post(
-                            MEDIA_POST_GET_API,
-                            headers=headers,
-                            json=payload,
-                            timeout=timeout,
-                        )
-                    except Exception as second_err:
-                        logger.warning(
-                            "MediaPostReverse get direct curl request failed, "
-                            f"fallback urllib: error={second_err}"
-                        )
-                        response = await MediaPostReverse._urllib_post(
-                            url=MEDIA_POST_GET_API,
-                            headers=headers,
-                            payload=payload,
-                            timeout=timeout,
-                            proxy_url=proxy_url,
-                        )
+                    response = await MediaPostReverse._urllib_post(
+                        url=MEDIA_POST_GET_API,
+                        headers=headers,
+                        payload=payload,
+                        timeout=timeout,
+                        proxy_url=proxy_url,
+                    )
+            return response
 
-                if response.status_code != 200:
+        for attempt in range(max_retries):
+            try:
+                response = await _do_request()
+
+                if response.status_code == 200:
+                    return response
+
+                content = ""
+                try:
+                    content = (response.text or "").strip().replace("\n", " ")
+                except Exception:
+                    pass
+                if len(content) > 300:
+                    content = f"{content[:300]}...(len={len(content)})"
+
+                if response.status_code == 404 and attempt < max_retries - 1:
+                    delay = 0.5 * (attempt + 1)
+                    logger.warning(
+                        "MediaPostReverse: Media post get returned 404 (attempt {}/{}), "
+                        "waiting {:.1f}s before retry. post_id={}, body={}",
+                        attempt + 1,
+                        max_retries,
+                        delay,
+                        post_text,
+                        content or "-",
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+
+                logger.error(
+                    "MediaPostReverse: Media post get failed after {} attempts, "
+                    "status={}, post_id={}, body={}",
+                    attempt + 1,
+                    response.status_code,
+                    post_text,
+                    content or "-",
+                    extra={"error_type": "UpstreamException"},
+                )
+                raise UpstreamException(
+                    message=f"MediaPostReverse: Media post get failed, {response.status_code}",
+                    details={
+                        "status": response.status_code,
+                        "body": content,
+                        "post_id": post_text,
+                    },
+                )
+
+            except UpstreamException:
+                raise
+            except Exception as e:
+                logger.error(
+                    f"MediaPostReverse: Media post get failed on attempt {attempt + 1}, {str(e)}",
+                    extra={"error_type": type(e).__name__},
+                )
+                if attempt < max_retries - 1:
+                    delay = 0.5 * (attempt + 1)
+                    await asyncio.sleep(delay)
+                    continue
+                raise UpstreamException(
+                    message=f"MediaPostReverse: Media post get failed, {str(e)}",
+                    details={"status": 502, "error": str(e)},
+                )
+
+        raise UpstreamException(
+            message="MediaPostReverse: Media post get failed after all retries",
+            details={"status": 500, "error": "all retries exhausted"},
+        )
+
+        base_proxy = get_config("proxy.base_proxy_url")
+        proxies = {"http": base_proxy, "https": base_proxy} if base_proxy else None
+        proxy_url = base_proxy
+        headers = build_headers(
+            cookie_token=token,
+            content_type="application/json",
+            origin="https://grok.com",
+            referer="https://grok.com",
+        )
+        payload = {"id": post_text}
+        timeout = get_config("video.timeout")
+        browser = get_config("proxy.browser")
+
+        async def _do_request():
+            try:
+                response = await session.post(
+                    MEDIA_POST_GET_API,
+                    headers=headers,
+                    json=payload,
+                    timeout=timeout,
+                    proxies=proxies,
+                    impersonate=browser,
+                )
+            except Exception as first_err:
+                logger.warning(
+                    "MediaPostReverse get primary request failed, fallback direct: "
+                    f"error={first_err}"
+                )
+                try:
+                    response = await session.post(
+                        MEDIA_POST_GET_API,
+                        headers=headers,
+                        json=payload,
+                        timeout=timeout,
+                    )
+                except Exception as second_err:
+                    logger.warning(
+                        "MediaPostReverse get direct curl request failed, "
+                        f"fallback urllib: error={second_err}"
+                    )
+                    response = await MediaPostReverse._urllib_post(
+                        url=MEDIA_POST_GET_API,
+                        headers=headers,
+                        payload=payload,
+                        timeout=timeout,
+                        proxy_url=proxy_url,
+                    )
+            return response
+
+        # Retry loop voi exponential backoff cho 404 (eventual consistency)
+        for attempt in range(max_retries):
+            try:
+                response = await _do_request()
+
+                if response.status_code == 200:
+                    return response
+
+                # Xử lý 404 - có thể là temporary do eventual consistency
+                if response.status_code == 404:
                     content = ""
                     try:
                         content = (response.text or "").strip().replace("\n", " ")
@@ -342,32 +490,79 @@ class MediaPostReverse:
                         pass
                     if len(content) > 300:
                         content = f"{content[:300]}...(len={len(content)})"
-                    logger.error(
-                        "MediaPostReverse: Media post get failed, status={}, body={}",
-                        response.status_code,
-                        content or '-',
-                        extra={"error_type": "UpstreamException"},
-                    )
-                    raise UpstreamException(
-                        message=f"MediaPostReverse: Media post get failed, {response.status_code}",
-                        details={"status": response.status_code, "body": content},
-                    )
 
-                return response
+                    if attempt < max_retries - 1:
+                        delay = 0.5 * (attempt + 1)  # 0.5s, 1.0s, 1.5s
+                        logger.warning(
+                            "MediaPostReverse: Media post get returned 404 (attempt {}/{}), "
+                            "waiting {:.1f}s before retry. post_id={}, body={}",
+                            attempt + 1,
+                            max_retries,
+                            delay,
+                            post_text,
+                            content or "-",
+                        )
+                        await asyncio.sleep(delay)
+                        continue
+                    else:
+                        logger.error(
+                            "MediaPostReverse: Media post get failed after {} attempts, "
+                            "status={}, post_id={}, body={}",
+                            max_retries,
+                            response.status_code,
+                            post_text,
+                            content or "-",
+                            extra={"error_type": "UpstreamException"},
+                        )
+                        raise UpstreamException(
+                            message=f"MediaPostReverse: Media post get failed, {response.status_code}",
+                            details={
+                                "status": response.status_code,
+                                "body": content,
+                                "post_id": post_text,
+                            },
+                        )
 
-            return await retry_on_status(_do_request)
+                # Các status code khác (không phải 200, 404)
+                content = ""
+                try:
+                    content = (response.text or "").strip().replace("\n", " ")
+                except Exception:
+                    pass
+                if len(content) > 300:
+                    content = f"{content[:300]}...(len={len(content)})"
+                logger.error(
+                    "MediaPostReverse: Media post get failed, status={}, body={}",
+                    response.status_code,
+                    content or "-",
+                    extra={"error_type": "UpstreamException"},
+                )
+                raise UpstreamException(
+                    message=f"MediaPostReverse: Media post get failed, {response.status_code}",
+                    details={"status": response.status_code, "body": content},
+                )
 
-        except Exception as e:
-            if isinstance(e, UpstreamException):
+            except UpstreamException:
                 raise
-            logger.error(
-                f"MediaPostReverse: Media post get failed, {str(e)}",
-                extra={"error_type": type(e).__name__},
-            )
-            raise UpstreamException(
-                message=f"MediaPostReverse: Media post get failed, {str(e)}",
-                details={"status": 502, "error": str(e)},
-            )
+            except Exception as e:
+                logger.error(
+                    f"MediaPostReverse: Media post get failed on attempt {attempt + 1}, {str(e)}",
+                    extra={"error_type": type(e).__name__},
+                )
+                if attempt < max_retries - 1:
+                    delay = 0.5 * (attempt + 1)
+                    await asyncio.sleep(delay)
+                    continue
+                raise UpstreamException(
+                    message=f"MediaPostReverse: Media post get failed, {str(e)}",
+                    details={"status": 502, "error": str(e)},
+                )
+
+        # Không bao giờ nên đến đây, nhưng để an toàn
+        raise UpstreamException(
+            message="MediaPostReverse: Media post get failed after all retries",
+            details={"status": 500, "error": "all retries exhausted"},
+        )
 
     @staticmethod
     async def create_link(
@@ -446,7 +641,7 @@ class MediaPostReverse:
                     logger.error(
                         "MediaPostReverse: Media post create-link failed, status={}, body={}",
                         response.status_code,
-                        content or '-',
+                        content or "-",
                         extra={"error_type": "UpstreamException"},
                     )
                     raise UpstreamException(

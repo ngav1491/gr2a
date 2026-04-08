@@ -141,7 +141,12 @@ class TokenManager:
         interval = get_config("token.reload_interval_sec", DEFAULT_RELOAD_INTERVAL_SEC)
         try:
             interval = float(interval)
-        except Exception:
+        except (ValueError, TypeError):
+            interval = float(DEFAULT_RELOAD_INTERVAL_SEC)
+        except Exception as e:
+            logger.warning(
+                f"Unexpected error parsing reload interval, using default: {e}"
+            )
             interval = float(DEFAULT_RELOAD_INTERVAL_SEC)
         if interval <= 0:
             return
@@ -168,7 +173,10 @@ class TokenManager:
         delay_ms = get_config("token.save_delay_ms", DEFAULT_SAVE_DELAY_MS)
         try:
             delay_ms = float(delay_ms)
-        except Exception:
+        except (ValueError, TypeError):
+            delay_ms = float(DEFAULT_SAVE_DELAY_MS)
+        except Exception as e:
+            logger.warning(f"Unexpected error parsing save delay, using default: {e}")
             delay_ms = float(DEFAULT_SAVE_DELAY_MS)
         self._save_delay = max(0.0, delay_ms / 1000.0)
         self._dirty = True
@@ -194,7 +202,9 @@ class TokenManager:
             if self._dirty:
                 self._schedule_save()
 
-    def get_token(self, pool_name: str = "ssoBasic", exclude: set = None) -> Optional[str]:
+    def get_token(
+        self, pool_name: str = "ssoBasic", exclude: set = None
+    ) -> Optional[str]:
         """
         Lay Token kha dung
 
